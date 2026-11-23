@@ -10,9 +10,11 @@ create table if not exists users (
   role           text not null check (role in ('admin','psychologist','client')),
   status         text not null default 'active' check (status in ('active','suspended','deactivated')),
   email_verified boolean not null default false,
+  must_change_password boolean not null default false,
   timezone       text not null default 'Asia/Karachi',
   created_at     timestamptz not null default now()
 );
+alter table users add column if not exists must_change_password boolean not null default false;
 create unique index if not exists users_email_unique on users (lower(email));
 
 create table if not exists client_profiles (

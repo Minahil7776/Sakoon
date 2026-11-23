@@ -44,7 +44,13 @@ export default async function Overview() {
         <div className="p-kpi">
           <span>Verification</span>
           <strong className="sm"><i className={`dot ${st.tone}`} />{st.short}</strong>
-          <small>{profile.verificationStatus === "approved" ? "Credentials verified" : "Reviewed by our team"}</small>
+          <small>
+            {profile.verificationStatus === "approved"
+              ? "Credentials verified"
+              : profile.verificationStatus === "pending" && c.percent < BOOKABLE_THRESHOLD
+                ? `Reach ${BOOKABLE_THRESHOLD}% to request verification`
+                : profile.verificationStatus === "pending" ? "Submitted for review" : "Reviewed by our team"}
+          </small>
         </div>
         <div className="p-kpi">
           <span>Visible to clients</span>
@@ -92,7 +98,14 @@ export default async function Overview() {
                 <ResubmitButton />
               </div>
             ) : profile.verificationStatus === "pending" ? (
-              <div className="p-note warn"><strong>{st.title}</strong><p>{st.text} We’ll let you know when it’s done.</p></div>
+              <div className="p-note warn">
+                <strong>{c.percent < BOOKABLE_THRESHOLD ? "Complete your profile to request verification" : st.title}</strong>
+                <p>
+                  {c.percent < BOOKABLE_THRESHOLD
+                    ? `Your profile is ${c.percent}% complete. Reach ${BOOKABLE_THRESHOLD}% to send it to our team for review.`
+                    : `${st.text} We’ll let you know when it’s done.`}
+                </p>
+              </div>
             ) : null}
             {c.missingEssential.length > 0 && (
               <div className="p-note">

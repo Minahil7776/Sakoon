@@ -1,9 +1,13 @@
 "use server";
 
+import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
+import { destroySession } from "@/lib/auth";
+import { BOOKABLE_THRESHOLD, computeCompleteness } from "@/lib/profile";
+import { sendAdminCreatedEmail, verifyMailTransport } from "@/lib/mailer";
 
 const statusSchema = z.object({
   userId: z.string().uuid(),
@@ -44,6 +48,92 @@ export async function setUserStatus(input) {
   return { ok: true };
 }
 
+const adminTransferSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+  password: z.string().min(12, "Use a password with at least 12 characters."),
+  confirmPassword: z.string(),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords do not match.",
+  path: ["confirmPassword"],
+});
+
+export async function transferAdminAccess(input) {
+  const admin = await requireAdmin();
+  const parsed = adminTransferSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+
+  const { email, password } = parsed.data;
+  try {
+    await verifyMailTransport();
+  } catch (error) {
+    console.error("admin notification SMTP check failed", error.message);
+    return { ok: false, error: "Cannot connect to the SMTP sandbox. Admin access was not transferred." };
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const currentAdmin = await tx.user.findUnique({
+        where: { id: admin.id },
+        select: { id: true, role: true, status: true },
+      });
+      if (currentAdmin?.role !== "admin" || currentAdmin.status !== "active")
+        return { ok: false, error: "Your admin access is no longer active. Sign in again." };
+
+      const existing = await tx.user.findUnique({ where: { email }, select: { id: true } });
+      if (existing) return { ok: false, error: "That email is already in use. Enter a new email address." };
+
+      const deactivated = await tx.user.updateMany({
+        where: { role: "admin", status: "active" },
+        data: { status: "deactivated" },
+      });
+      const replacement = await tx.user.create({
+        data: {
+          fullName: "Administrator",
+          email,
+          passwordHash,
+          role: "admin",
+          status: "active",
+          mustChangePassword: true,
+        },
+        select: { id: true },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: admin.id,
+          action: "admin.access_transferred",
+          targetType: "user",
+          targetId: replacement.id,
+          metadata: { replacementEmail: email, deactivatedAdminCount: deactivated.count },
+        },
+      });
+
+      return { ok: true };
+    }, { isolationLevel: "Serializable" });
+
+    if (!result.ok) return result;
+    let emailSent = true;
+    let passwordIncluded = false;
+    try {
+      ({ passwordIncluded } = await sendAdminCreatedEmail(email, password));
+    } catch (error) {
+      console.error("new admin notification email failed", error.message);
+      emailSent = false;
+    }
+
+    await destroySession();
+    revalidatePath("/admin", "layout");
+    return { ok: true, emailSent, passwordIncluded };
+  } catch (error) {
+    if (error?.code === "P2002")
+      return { ok: false, error: "That email is already in use. Enter a new email address." };
+    if (error?.code === "P2034")
+      return { ok: false, error: "Another admin transfer happened at the same time. Refresh and try again." };
+    throw error;
+  }
+}
+
 const reviewSchema = z
   .object({
     userId: z.string().uuid(),
@@ -63,9 +153,16 @@ export async function reviewPsychologist(input) {
 
   const profile = await prisma.psychologistProfile.findUnique({
     where: { userId },
-    select: { user: { select: { fullName: true, email: true } } },
+    include: {
+      user: { select: { fullName: true, email: true } },
+      specializations: true,
+      qualifications: true,
+      workExperiences: true,
+    },
   });
   if (!profile) return { ok: false, error: "Psychologist not found." };
+  if (decision === "approved" && computeCompleteness(profile).percent < BOOKABLE_THRESHOLD)
+    return { ok: false, error: `The psychologist must complete at least ${BOOKABLE_THRESHOLD}% of their profile before approval.` };
 
   await prisma.$transaction([
     prisma.psychologistProfile.update({

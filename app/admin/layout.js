@@ -2,6 +2,7 @@ import "./admin.css";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
+import { BOOKABLE_THRESHOLD } from "@/lib/profile";
 import AdminNav from "./AdminNav";
 import { Avatar } from "./ui";
 import { ILogout } from "./icons";
@@ -10,7 +11,9 @@ export const metadata = { title: "Admin — Sakoon", robots: { index: false, fol
 
 export default async function AdminLayout({ children }) {
   const admin = await requireAdmin();
-  const pending = await prisma.psychologistProfile.count({ where: { verificationStatus: "pending" } });
+  const pending = await prisma.psychologistProfile.count({
+    where: { verificationStatus: "pending", profileStrength: { gte: BOOKABLE_THRESHOLD } },
+  });
 
   return (
     <div className="a-shell">

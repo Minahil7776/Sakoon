@@ -60,6 +60,7 @@ model User {
   role          Role
   status        AccountStatus @default(active)
   emailVerified Boolean       @default(false) @map("email_verified")
+  mustChangePassword Boolean  @default(false) @map("must_change_password")
   timezone      String        @default("Asia/Karachi")
   createdAt     DateTime      @default(now()) @map("created_at")
 

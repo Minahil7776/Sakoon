@@ -13,12 +13,12 @@ const ROLES = [
 
 // Which step each field lives on, so a server error sends the person back to the right screen.
 const STEP_OF = {
-  fullName: 2, email: 2, phone: 2, password: 2,
+  fullName: 2, email: 2, phone: 2, password: 2, confirmPassword: 2,
   title: 3, specialization: 3,
 };
 
 const EMPTY = {
-  fullName: "", email: "", phone: "", password: "",
+  fullName: "", email: "", phone: "", password: "", confirmPassword: "",
   title: "", specialization: "",
 };
 
@@ -31,6 +31,7 @@ function localErrors(step, v) {
     if (v.password.length < 8) e.password = "Use at least 8 characters.";
     else if (!/[A-Za-z]/.test(v.password)) e.password = "Include at least one letter.";
     else if (!/[0-9]/.test(v.password)) e.password = "Include at least one number.";
+    if (v.confirmPassword !== v.password) e.confirmPassword = "Passwords do not match.";
   }
   if (step === 3) {
     if (!v.title) e.title = "Choose your professional title.";
@@ -132,6 +133,9 @@ export default function RegisterPage() {
                 <PasswordField id="password" autoComplete="new-password" value={values.password}
                   onChange={set("password")} error={err("password")}
                   hint="At least 8 characters, with a letter and a number." required />
+                <PasswordField id="confirmPassword" label="Confirm password" autoComplete="new-password"
+                  value={values.confirmPassword} onChange={set("confirmPassword")}
+                  error={err("confirmPassword")} required />
               </>
             )}
 

@@ -11,6 +11,7 @@ const SECTIONS = [
   ] },
   { title: "System", items: [
     { href: "/admin/audit", label: "Audit log", icon: IClipboard },
+    { href: "/admin/access", label: "Admin access", icon: IShield },
   ] },
 ];
 

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
+import { BOOKABLE_THRESHOLD } from "@/lib/profile";
 import { fmtDateTime, timeAgo, describeAudit } from "@/lib/format";
 import { Avatar, Empty } from "./ui";
 import { TrendChart, Donut } from "./charts";
-import ReviewActions from "./verifications/ReviewActions";
 import { IUsers, IActivity, IBan, IClock, ISearch, IAlert } from "./icons";
 
 export const metadata = { title: "Overview — Sakoon Admin" };
@@ -84,12 +84,21 @@ export default async function Overview({ searchParams }) {
     prisma.user.groupBy({ by: ["role"], where: { role: { not: "admin" }, createdAt: { gte: since } }, _count: true }),
     prisma.psychologistProfile.groupBy({ by: ["verificationStatus"], _count: true }),
     prisma.user.count({ where: { status: { not: "active" } } }),
-    prisma.psychologistProfile.count({ where: { verificationStatus: "pending", user: { createdAt: { lt: twoDaysAgo } } } }),
+    prisma.psychologistProfile.count({
+      where: {
+        verificationStatus: "pending",
+        profileStrength: { gte: BOOKABLE_THRESHOLD },
+        updatedAt: { lt: twoDaysAgo },
+      },
+    }),
     prisma.psychologistProfile.findMany({
-      where: { verificationStatus: "pending" },
+      where: { verificationStatus: "pending", profileStrength: { gte: BOOKABLE_THRESHOLD } },
       orderBy: { user: { createdAt: "asc" } },
       take: 5,
-      select: { user: { select: { id: true, fullName: true, email: true, phone: true, createdAt: true } } },
+      select: {
+        updatedAt: true,
+        user: { select: { id: true, fullName: true, email: true, phone: true } },
+      },
     }),
     prisma.auditLog.findMany({
       orderBy: { createdAt: "desc" },
@@ -109,11 +118,13 @@ export default async function Overview({ searchParams }) {
   const newN = (role) => newByRole.find((r) => r.role === role)?._count ?? 0;
   const totalPsy = Object.values(v).reduce((a, b) => a + b, 0);
   const totalClients = await prisma.user.count({ where: { role: "client" } });
-  const pending = v.pending ?? 0;
+  const pending = await prisma.psychologistProfile.count({
+    where: { verificationStatus: "pending", profileStrength: { gte: BOOKABLE_THRESHOLD } },
+  });
   const approvedPct = totalPsy ? Math.round(((v.approved ?? 0) / totalPsy) * 100) : 0;
 
   const alerts = [
-    { n: overdue, text: `application${overdue === 1 ? "" : "s"} waiting more than 2 days`, href: "/admin/verifications?status=pending", tone: "bad" },
+    { n: overdue, text: `eligible profile${overdue === 1 ? "" : "s"} not updated in over 2 days`, href: "/admin/verifications?status=pending", tone: "bad" },
     { n: v.additional_info_required ?? 0, text: "awaiting a reply from the applicant", href: "/admin/verifications?status=additional_info_required", tone: "warn" },
     { n: restricted, text: `suspended or deactivated account${restricted === 1 ? "" : "s"}`, href: "/admin/users?status=suspended", tone: "warn" },
   ].filter((a) => a.n > 0);
@@ -186,14 +197,22 @@ export default async function Overview({ searchParams }) {
         {queue.length === 0 ? <Empty>No applications waiting. You’re all caught up.</Empty> : (
           <div className="a-table-wrap flat">
             <table className="a-table">
-              <thead><tr><th>Applicant</th><th>Phone</th><th>Submitted</th><th className="r">Decision</th></tr></thead>
+              <thead><tr><th>Applicant</th><th>Phone</th><th>Profile updated</th><th className="r">Details</th></tr></thead>
               <tbody>
-                {queue.map(({ user }) => (
+                {queue.map(({ user, updatedAt }) => (
                   <tr key={user.id}>
-                    <td><div className="a-who"><Avatar name={user.fullName} /><div><strong>{user.fullName}</strong><span>{user.email}</span></div></div></td>
+                    <td>
+                      <Link className="a-queue-applicant" href={`/admin/verifications?status=pending&userId=${user.id}`}>
+                        <div className="a-who"><Avatar name={user.fullName} /><div><strong>{user.fullName}</strong><span>{user.email}</span></div></div>
+                      </Link>
+                    </td>
                     <td>{user.phone ?? "—"}</td>
-                    <td className="nowrap">{timeAgo(user.createdAt)}</td>
-                    <td className="r"><ReviewActions compact userId={user.id} name={user.fullName} current="pending" /></td>
+                    <td className="nowrap">{timeAgo(updatedAt)}</td>
+                    <td className="r">
+                      <Link className="a-btn sm" href={`/admin/verifications?status=pending&userId=${user.id}`}>
+                        View details
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -232,6 +251,7 @@ export default async function Overview({ searchParams }) {
           )}
         </div>
       </section>
+
     </>
   );
 }

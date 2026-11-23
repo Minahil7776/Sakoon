@@ -25,7 +25,7 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) return setErrors(data.errors ?? { form: "Something went wrong. Please try again." });
-      router.push("/dashboard");
+      router.push(data.passwordChangeRequired ? "/change-password" : "/dashboard");
       router.refresh();
     } catch {
       setErrors({ form: "Can't reach Sakoon. Check your internet connection and try again." });
