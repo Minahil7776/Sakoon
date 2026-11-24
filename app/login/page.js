@@ -15,6 +15,7 @@ export default function LoginPage() {
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setErrors({});
     try {
@@ -39,7 +40,7 @@ export default function LoginPage() {
       <h1>Welcome back</h1>
       <p className="lead">Sign in to see your sessions.</p>
 
-      <form onSubmit={onSubmit} noValidate>
+      <form onSubmit={onSubmit} noValidate aria-busy={loading}>
         {errors.form && <div className="alert" role="alert">{errors.form}</div>}
         <Field id="email" label="Email" type="email" autoComplete="email" inputMode="email"
           value={values.email} onChange={set("email")} error={errors.email} required />

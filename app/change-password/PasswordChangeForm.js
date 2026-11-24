@@ -13,6 +13,7 @@ export default function PasswordChangeForm() {
 
   async function onSubmit(event) {
     event.preventDefault();
+    if (loading) return;
     const localErrors = {};
     if (values.password.length < 12) localErrors.password = "Use a password with at least 12 characters.";
     if (values.password === values.confirmPassword && values.password.length > 0) {
@@ -43,7 +44,7 @@ export default function PasswordChangeForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form onSubmit={onSubmit} noValidate aria-busy={loading}>
       {errors.form && <div className="alert" role="alert">{errors.form}</div>}
       <PasswordField id="password" label="New password" autoComplete="new-password"
         minLength={12} value={values.password} onChange={set("password")}

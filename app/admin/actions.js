@@ -81,24 +81,38 @@ export async function transferAdminAccess(input) {
       if (currentAdmin?.role !== "admin" || currentAdmin.status !== "active")
         return { ok: false, error: "Your admin access is no longer active. Sign in again." };
 
-      const existing = await tx.user.findUnique({ where: { email }, select: { id: true } });
-      if (existing) return { ok: false, error: "That email is already in use. Enter a new email address." };
+      const existing = await tx.user.findUnique({
+        where: { email },
+        select: { id: true, role: true },
+      });
+      if (existing && existing.role !== "admin")
+        return { ok: false, error: "That email belongs to a non-admin account. Enter a different email address." };
 
       const deactivated = await tx.user.updateMany({
-        where: { role: "admin", status: "active" },
-        data: { status: "deactivated" },
-      });
-      const replacement = await tx.user.create({
-        data: {
-          fullName: "Administrator",
-          email,
-          passwordHash,
+        where: {
           role: "admin",
           status: "active",
-          mustChangePassword: true,
+          ...(existing ? { id: { not: existing.id } } : {}),
         },
-        select: { id: true },
+        data: { status: "deactivated" },
       });
+      const replacement = existing
+        ? await tx.user.update({
+            where: { id: existing.id },
+            data: { passwordHash, status: "active", mustChangePassword: true },
+            select: { id: true },
+          })
+        : await tx.user.create({
+            data: {
+              fullName: "Administrator",
+              email,
+              passwordHash,
+              role: "admin",
+              status: "active",
+              mustChangePassword: true,
+            },
+            select: { id: true },
+          });
       await tx.auditLog.create({
         data: {
           actorId: admin.id,
@@ -109,7 +123,7 @@ export async function transferAdminAccess(input) {
         },
       });
 
-      return { ok: true };
+      return { ok: true, accountReused: !!existing };
     }, { isolationLevel: "Serializable" });
 
     if (!result.ok) return result;
@@ -124,10 +138,10 @@ export async function transferAdminAccess(input) {
 
     await destroySession();
     revalidatePath("/admin", "layout");
-    return { ok: true, emailSent, passwordIncluded };
+    return { ok: true, emailSent, passwordIncluded, accountReused: result.accountReused };
   } catch (error) {
     if (error?.code === "P2002")
-      return { ok: false, error: "That email is already in use. Enter a new email address." };
+      return { ok: false, error: "Another account claimed that email during the transfer. Refresh and try again." };
     if (error?.code === "P2034")
       return { ok: false, error: "Another admin transfer happened at the same time. Refresh and try again." };
     throw error;

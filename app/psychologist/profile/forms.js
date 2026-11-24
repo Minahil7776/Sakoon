@@ -8,27 +8,34 @@ import { ICamera, ITrash } from "../icons";
 function useSaver(action) {
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState(null);
+  const running = useRef(false);
   const run = (payload, onOk) => {
+    if (running.current) return;
+    running.current = true;
     setMsg(null);
     start(async () => {
-      let result;
       try {
-        result = await action(payload);
-      } catch (error) {
-        console.error("Profile save failed.", error);
-        setMsg({ error: "Couldn’t save changes. Please try again." });
-        return;
-      }
-      if (!result?.ok) {
-        setMsg({ error: result?.error ?? "Couldn’t save changes. Please try again." });
-        return;
-      }
-      try {
-        const followUpError = await onOk?.(result);
-        setMsg(followUpError ? { error: followUpError } : { ok: true });
-      } catch (error) {
-        console.error("Profile save follow-up failed.", error);
-        setMsg({ error: "Changes were saved, but a follow-up step failed." });
+        let result;
+        try {
+          result = await action(payload);
+        } catch (error) {
+          console.error("Profile save failed.", error);
+          setMsg({ error: "Couldn’t save changes. Please try again." });
+          return;
+        }
+        if (!result?.ok) {
+          setMsg({ error: result?.error ?? "Couldn’t save changes. Please try again." });
+          return;
+        }
+        try {
+          const followUpError = await onOk?.(result);
+          setMsg(followUpError ? { error: followUpError } : { ok: true });
+        } catch (error) {
+          console.error("Profile save follow-up failed.", error);
+          setMsg({ error: "Changes were saved, but a follow-up step failed." });
+        }
+      } finally {
+        running.current = false;
       }
     });
   };
@@ -254,7 +261,7 @@ export function WorkExperienceForm({ items: initialItems }) {
       {removeError && <p className="p-err" role="alert">{removeError}</p>}
 
       {(items.length < 20 || editingId) && (
-        <form className="p-form p-add" onSubmit={(e) => {
+        <form className="p-form p-add" aria-busy={pending || removing} onSubmit={(e) => {
           e.preventDefault();
           setRemoveError("");
           const experiences = editingId
@@ -359,7 +366,7 @@ export function BasicsForm({ profile }) {
   const toggle = (l) => setV((s) => ({ ...s, languages: s.languages.includes(l) ? s.languages.filter((x) => x !== l) : [...s.languages, l] }));
 
   return (
-    <form className="p-form" onSubmit={(e) => {
+    <form className="p-form" aria-busy={pending} onSubmit={(e) => {
       e.preventDefault();
       run({ title: v.title, institution: v.institution, languages: v.languages });
     }}>
@@ -390,7 +397,7 @@ export function AboutForm({ bio: initial }) {
   const hint = n < 150 ? `${150 - n} more characters to count toward 80%` : n < 400 ? "Good. 400+ characters earns extra strength." : "Great detail.";
 
   return (
-    <form className="p-form" onSubmit={(e) => { e.preventDefault(); run({ bio }); }}>
+    <form className="p-form" aria-busy={pending} onSubmit={(e) => { e.preventDefault(); run({ bio }); }}>
       <label className="p-field">About
         <textarea rows={7} maxLength={1500} value={bio} onChange={(e) => setBio(e.target.value)}
           placeholder="Who you help, how you work, and what a first session feels like." />
@@ -413,7 +420,7 @@ export function SpecializationsForm({ names, primary: initialPrimary }) {
   };
 
   return (
-    <form className="p-form" onSubmit={(e) => { e.preventDefault(); run({ names: sel, primary }); }}>
+    <form className="p-form" aria-busy={pending} onSubmit={(e) => { e.preventDefault(); run({ names: sel, primary }); }}>
       <Chips options={SPECIALIZATIONS} selected={sel} onToggle={toggle} label="Specializations" />
       <p className="p-sub">{sel.length}/6 selected</p>
       {sel.length > 1 && (
@@ -463,7 +470,7 @@ export function QualificationsForm({ items }) {
       )}
       {removeError && <p className="p-err" role="alert">{removeError}</p>}
 
-      <form className="p-form p-add" onSubmit={(e) => {
+      <form className="p-form p-add" aria-busy={pending} onSubmit={(e) => {
         e.preventDefault();
         run({ type: v.type, title: v.title, institution: v.institution,
           year: v.year === "" ? null : Number(v.year), reference: v.reference }, () => setV({ ...EMPTY, type: v.type }));
@@ -504,7 +511,7 @@ export function ConsultationForm({ fee: f, duration: d }) {
   const { pending, msg, run } = useSaver(saveConsultation);
 
   return (
-    <form className="p-form" onSubmit={(e) => { e.preventDefault(); run({ fee: fee === "" ? null : Number(fee), duration }); }}>
+    <form className="p-form" aria-busy={pending} onSubmit={(e) => { e.preventDefault(); run({ fee: fee === "" ? null : Number(fee), duration }); }}>
       <label className="p-field">Fee per session (PKR)
         <input type="number" inputMode="numeric" min="500" max="100000" step="50" value={fee}
           onChange={(e) => setFee(e.target.value)} />

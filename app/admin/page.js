@@ -126,7 +126,7 @@ export default async function Overview({ searchParams }) {
   const alerts = [
     { n: overdue, text: `eligible profile${overdue === 1 ? "" : "s"} not updated in over 2 days`, href: "/admin/verifications?status=pending", tone: "bad" },
     { n: v.additional_info_required ?? 0, text: "awaiting a reply from the applicant", href: "/admin/verifications?status=additional_info_required", tone: "warn" },
-    { n: restricted, text: `suspended or deactivated account${restricted === 1 ? "" : "s"}`, href: "/admin/users?status=suspended", tone: "warn" },
+    { n: restricted, text: `suspended or deactivated account${restricted === 1 ? "" : "s"}`, href: "/admin/users?status=deactivated", tone: "warn" },
   ].filter((a) => a.n > 0);
 
   const tab = (r, text) => (
@@ -160,7 +160,7 @@ export default async function Overview({ searchParams }) {
           <strong>{totalPsy}</strong>
           <small>{v.approved ?? 0} verified · +{newN("psychologist")} new</small>
         </div>
-        <Link href="/admin/users?status=suspended" className="a-kpi link">
+        <Link href="/admin/users?status=deactivated" className="a-kpi link">
           <div className="a-kpi-top"><span>Restricted accounts</span><i><IBan size={16} /></i></div>
           <strong>{restricted}</strong>
           <small>Suspended or deactivated</small>

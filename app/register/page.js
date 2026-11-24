@@ -79,6 +79,7 @@ export default function RegisterPage() {
 
   function onSubmit(e) {
     e.preventDefault();
+    if (loading) return;
     const found = localErrors(step, values);
     if (Object.keys(found).length) return setErrors(found);
     setErrors({});
@@ -119,7 +120,7 @@ export default function RegisterPage() {
           <h1>{heading[0]}</h1>
           <p className="lead">{heading[1]}</p>
 
-          <form onSubmit={onSubmit} noValidate>
+          <form onSubmit={onSubmit} noValidate aria-busy={loading}>
             {errors.form && <div className="alert" role="alert">{errors.form}</div>}
 
             {step === 2 && (

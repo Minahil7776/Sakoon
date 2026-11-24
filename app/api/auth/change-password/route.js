@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { createSession, destroySession, getPasswordChangeSession } from "@/lib/auth";
+import { createSession, destroySession, getPasswordChangeSession, passwordChangeFingerprint } from "@/lib/auth";
 import { fieldErrors } from "@/lib/validation";
 import { z } from "zod";
 
@@ -27,7 +27,13 @@ export async function POST(req) {
       where: { id: session.userId },
       select: { id: true, role: true, status: true, passwordHash: true, mustChangePassword: true },
     });
-    if (!user || user.role !== "admin" || user.status !== "active" || !user.mustChangePassword) {
+    if (
+      !user ||
+      user.role !== "admin" ||
+      user.status !== "active" ||
+      !user.mustChangePassword ||
+      session.passwordFingerprint !== passwordChangeFingerprint(user.passwordHash)
+    ) {
       await destroySession();
       return NextResponse.json({ errors: { form: "This password-change request is no longer valid. Sign in again." } }, { status: 401 });
     }

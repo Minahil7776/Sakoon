@@ -1,14 +1,13 @@
 import "./Loader.css";
 
-export default function Loader({ text = "Please wait..." }) {
+export default function Loader({ text = "Loading, please wait..." }) {
   return (
-    <div className="loader-container">
-      <img
-        src="/ambulance-loader.gif"
-        alt="Loading..."
-        className="ambulance-loader"
-      />
-      <p>{text}</p>
+    <div className="loader" role="status" aria-live="polite" aria-busy="true">
+      <span className="loader-sr-only">{text}</span>
+      <div className="loader-card" aria-hidden="true">
+        <span className="loader-spinner" />
+        <span className="loader-label">{text}</span>
+      </div>
     </div>
   );
 }

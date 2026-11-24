@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getPasswordChangeSession } from "@/lib/auth";
+import { getPasswordChangeSession, passwordChangeFingerprint } from "@/lib/auth";
 import AuthShell from "@/components/AuthShell";
 import PasswordChangeForm from "./PasswordChangeForm";
 
@@ -12,9 +12,15 @@ export default async function ChangePasswordPage() {
 
   const user = await prisma.user.findUnique({
     where: { id: session.userId },
-    select: { role: true, status: true, mustChangePassword: true },
+    select: { role: true, status: true, mustChangePassword: true, passwordHash: true },
   });
-  if (!user || user.role !== "admin" || user.status !== "active" || !user.mustChangePassword)
+  if (
+    !user ||
+    user.role !== "admin" ||
+    user.status !== "active" ||
+    !user.mustChangePassword ||
+    session.passwordFingerprint !== passwordChangeFingerprint(user.passwordHash)
+  )
     redirect("/api/auth/expired");
 
   return (

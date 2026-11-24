@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import "./admin.css";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
@@ -9,11 +10,15 @@ import { ILogout } from "./icons";
 
 export const metadata = { title: "Admin — Sakoon", robots: { index: false, follow: false } };
 
-export default async function AdminLayout({ children }) {
-  const admin = await requireAdmin();
+async function AdminNavigation() {
   const pending = await prisma.psychologistProfile.count({
     where: { verificationStatus: "pending", profileStrength: { gte: BOOKABLE_THRESHOLD } },
   });
+  return <AdminNav pending={pending} />;
+}
+
+export default async function AdminLayout({ children }) {
+  const admin = await requireAdmin();
 
   return (
     <div className="a-shell">
@@ -25,7 +30,9 @@ export default async function AdminLayout({ children }) {
           </svg>
           Sakoon <small>Admin</small>
         </Link>
-        <AdminNav pending={pending} />
+        <Suspense fallback={<AdminNav pending={0} />}>
+          <AdminNavigation />
+        </Suspense>
         <div className="a-me">
           <Avatar name={admin.fullName} />
           <div><strong>{admin.fullName}</strong><span>Administrator</span></div>

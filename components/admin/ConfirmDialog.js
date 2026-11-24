@@ -6,17 +6,24 @@ export default function ConfirmDialog({
   noteLabel, noteRequired, pending, error, onConfirm, onClose,
 }) {
   const ref = useRef(null);
+  const submitting = useRef(false);
   const [note, setNote] = useState("");
 
   useEffect(() => {
     const d = ref.current;
     if (open && !d.open) { setNote(""); d.showModal(); }
     if (!open && d.open) d.close();
-  }, [open]);
+    if (!open || !pending) submitting.current = false;
+  }, [open, pending]);
 
   return (
     <dialog ref={ref} className="a-dlg" onClose={onClose}>
-      <form method="dialog" onSubmit={(e) => { e.preventDefault(); onConfirm(note); }}>
+      <form method="dialog" aria-busy={pending} onSubmit={(e) => {
+        e.preventDefault();
+        if (pending || submitting.current) return;
+        submitting.current = true;
+        onConfirm(note);
+      }}>
         <h2>{title}</h2>
         <p>{body}</p>
         {noteLabel && (

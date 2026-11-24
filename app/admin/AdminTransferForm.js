@@ -17,6 +17,7 @@ export default function AdminTransferForm() {
   const [completion, setCompletion] = useState(null);
   const [transferredEmail, setTransferredEmail] = useState("");
   const [passwordIncluded, setPasswordIncluded] = useState(false);
+  const [accountReused, setAccountReused] = useState(false);
 
   const submit = (event) => {
     event.preventDefault();
@@ -38,6 +39,7 @@ export default function AdminTransferForm() {
       setTransferredEmail(email);
       setCompletion(result.emailSent ? "sent" : "failed");
       setPasswordIncluded(result.passwordIncluded);
+      setAccountReused(result.accountReused);
       setConfirming(false);
       setPassword("");
       setConfirmPassword("");
@@ -48,11 +50,14 @@ export default function AdminTransferForm() {
       {completion ? (
         <div className={`a-admin-transfer-result ${completion}`} role="status">
           <p>
+            {accountReused
+              ? "The existing admin account was reactivated and its password was updated. "
+              : "The new admin account was created. "}
             {completion === "sent"
               ? passwordIncluded
-                ? `The new admin account and temporary credentials were sent to ${transferredEmail}. The new admin must change this password at first sign-in.`
-                : `The new admin account was created and a notification was sent to ${transferredEmail}. The temporary password was not emailed; share it separately through a secure channel.`
-              : `The new admin account was created, but the notification email could not be sent. Your admin access is deactivated; notify ${transferredEmail} and share the temporary password through a secure channel.`}
+                ? `Temporary credentials were sent to ${transferredEmail}. The new admin must change this password at first sign-in.`
+                : `A notification was sent to ${transferredEmail}. The temporary password was not emailed; share it separately through a secure channel.`
+              : `The notification email could not be sent. Your admin access is deactivated; notify ${transferredEmail} and share the temporary password through a secure channel.`}
           </p>
           <Link className="a-btn" href="/login">Continue to sign in</Link>
         </div>
@@ -79,7 +84,7 @@ export default function AdminTransferForm() {
       <ConfirmDialog
         open={confirming}
         title="Deactivate your admin account?"
-        body="Creating this admin will deactivate your current account and any other active admin accounts. The new admin credentials will be emailed only through the configured development sandbox; production emails never include the password. You will be signed out."
+        body="Activating this replacement admin will deactivate your current account and any other active admin accounts. The replacement admin credentials will be emailed only through the configured development sandbox; production emails never include the password. You will be signed out."
         confirmLabel="Deactivate and create admin"
         tone="danger"
         pending={pending}
