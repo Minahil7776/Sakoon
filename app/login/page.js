@@ -1,12 +1,10 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import AuthShell from "@/components/AuthShell";
 import { Field, PasswordField } from "@/components/Field";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -26,8 +24,12 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) return setErrors(data.errors ?? { form: "Something went wrong. Please try again." });
-      router.push(data.passwordChangeRequired ? "/change-password" : "/dashboard");
-      router.refresh();
+      const redirectTo = data.passwordChangeRequired
+        ? "/change-password"
+        : ["/admin", "/psychologist", "/dashboard"].includes(data.redirectTo)
+          ? data.redirectTo
+          : "/dashboard";
+      window.location.replace(redirectTo);
     } catch {
       setErrors({ form: "Can't reach Sakoon. Check your internet connection and try again." });
     } finally {

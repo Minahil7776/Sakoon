@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import AuthShell from "@/components/AuthShell";
 import { Field, PasswordField, SelectField } from "@/components/Field";
 import { TITLES, SPECIALIZATIONS } from "@/lib/options.mjs";
@@ -41,7 +40,6 @@ function localErrors(step, v) {
 }
 
 export default function RegisterPage() {
-  const router = useRouter();
   const [step, setStep] = useState(1);
   const [role, setRole] = useState("client");
   const [values, setValues] = useState(EMPTY);
@@ -68,8 +66,7 @@ export default function RegisterPage() {
         if (steps.length) setStep(Math.min(...steps));
         return setErrors(errs);
       }
-      router.push("/dashboard");
-      router.refresh();
+      window.location.replace("/dashboard");
     } catch {
       setErrors({ form: "Can't reach Sakoon. Check your internet connection and try again." });
     } finally {

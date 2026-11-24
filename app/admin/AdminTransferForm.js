@@ -51,15 +51,16 @@ export default function AdminTransferForm() {
         <div className={`a-admin-transfer-result ${completion}`} role="status">
           <p>
             {accountReused
-              ? "The existing admin account was reactivated and its password was updated. "
-              : "The new admin account was created. "}
+              ? "The existing admin account was prepared with the new password. "
+              : "A new admin account was prepared. "}
+            {`The transfer is pending. Your admin access remains active until ${transferredEmail} signs in and sets a new password. `}
             {completion === "sent"
               ? passwordIncluded
-                ? `Temporary credentials were sent to ${transferredEmail}. The new admin must change this password at first sign-in.`
+                ? `Temporary credentials were sent to ${transferredEmail}.`
                 : `A notification was sent to ${transferredEmail}. The temporary password was not emailed; share it separately through a secure channel.`
-              : `The notification email could not be sent. Your admin access is deactivated; notify ${transferredEmail} and share the temporary password through a secure channel.`}
+              : `The notification email could not be sent. Your admin access remains active; share the sign-in details through a secure channel if you still want to proceed.`}
           </p>
-          <Link className="a-btn" href="/login">Continue to sign in</Link>
+          <Link className="a-btn" href="/admin">Return to admin dashboard</Link>
         </div>
       ) : (
         <>
@@ -78,14 +79,14 @@ export default function AdminTransferForm() {
             <button className="a-btn solid danger" type="submit">Transfer admin access</button>
           </form>
           {formError && <p className="a-err" role="alert">{formError}</p>}
-          <p className="a-admin-transfer-hint">Only the replacement admin will remain active. You’ll be signed out after the transfer.</p>
+          <p className="a-admin-transfer-hint">Your admin access stays active until the replacement signs in and changes their temporary password.</p>
         </>
       )}
       <ConfirmDialog
         open={confirming}
-        title="Deactivate your admin account?"
-        body="Activating this replacement admin will deactivate your current account and any other active admin accounts. The replacement admin credentials will be emailed only through the configured development sandbox; production emails never include the password. You will be signed out."
-        confirmLabel="Deactivate and create admin"
+        title="Start admin transfer?"
+        body="Your current admin account stays active while the replacement account is pending. Other active admin accounts are deactivated only after the replacement signs in and sets a new password. If they cannot sign in, your access remains unchanged."
+        confirmLabel="Start transfer"
         tone="danger"
         pending={pending}
         error={error}

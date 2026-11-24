@@ -38,7 +38,12 @@ export async function POST(req) {
     }
 
     await createSession(user);
-    return NextResponse.json({ ok: true });
+    const redirectTo = user.role === "admin"
+      ? "/admin"
+      : user.role === "psychologist"
+        ? "/psychologist"
+        : "/dashboard";
+    return NextResponse.json({ ok: true, redirectTo });
   } catch (err) {
     console.error("login failed", err.message);
     return NextResponse.json(

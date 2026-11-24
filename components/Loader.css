@@ -14,9 +14,8 @@
   align-items: center;
   gap: 14px;
   padding: 16px 22px;
-  border: 1px solid rgba(255, 255, 255, 0.82);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(194, 194, 194, 0.308);
   box-shadow: 0 12px 36px rgba(18, 48, 46, 0.14);
 }
 

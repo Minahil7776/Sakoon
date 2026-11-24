@@ -46,5 +46,7 @@ export async function POST(req) {
   });
   await syncStrength(user.id);
   revalidatePath("/psychologist", "layout");
+  revalidatePath("/dashboard", "page");
+  revalidatePath("/dashboard/psychologists", "page");
   return NextResponse.json({ ok: true });
 }

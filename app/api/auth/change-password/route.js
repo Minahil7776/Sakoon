@@ -25,7 +25,7 @@ export async function POST(req) {
   try {
     const user = await prisma.user.findUnique({
       where: { id: session.userId },
-      select: { id: true, role: true, status: true, passwordHash: true, mustChangePassword: true },
+      select: { id: true, email: true, role: true, status: true, passwordHash: true, mustChangePassword: true },
     });
     if (
       !user ||
@@ -45,11 +45,36 @@ export async function POST(req) {
       );
 
     const passwordHash = await bcrypt.hash(parsed.data.password, 12);
-    const updated = await prisma.user.updateMany({
-      where: { id: user.id, role: "admin", status: "active", mustChangePassword: true },
-      data: { passwordHash, mustChangePassword: false },
-    });
-    if (updated.count !== 1) {
+    const activated = await prisma.$transaction(async (tx) => {
+      const updated = await tx.user.updateMany({
+        where: {
+          id: user.id,
+          role: "admin",
+          status: "active",
+          mustChangePassword: true,
+          passwordHash: user.passwordHash,
+        },
+        data: { passwordHash, mustChangePassword: false },
+      });
+      if (updated.count !== 1) return false;
+
+      const deactivated = await tx.user.updateMany({
+        where: { role: "admin", status: "active", id: { not: user.id } },
+        data: { status: "deactivated" },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          action: "admin.access_transferred",
+          targetType: "user",
+          targetId: user.id,
+          metadata: { replacementEmail: user.email, deactivatedAdminCount: deactivated.count },
+        },
+      });
+      return true;
+    }, { isolationLevel: "Serializable" });
+
+    if (!activated) {
       await destroySession();
       return NextResponse.json({ errors: { form: "This password-change request is no longer valid. Sign in again." } }, { status: 409 });
     }

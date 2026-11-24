@@ -14,6 +14,8 @@ const firstError = (r) => r.error.issues[0].message;
 const done = async (userId) => {
   await syncStrength(userId);
   revalidatePath("/psychologist", "layout");
+  revalidatePath("/dashboard", "page");
+  revalidatePath("/dashboard/psychologists", "page");
   return { ok: true };
 };
 const where = (user) => ({ userId: user.id });

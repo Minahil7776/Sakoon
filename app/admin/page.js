@@ -150,16 +150,19 @@ export default async function Overview({ searchParams }) {
       </header>
 
       <section className="a-kpis">
-        <div className="a-kpi">
+
+          <Link href="/admin/users?role=client" className="a-kpi link">
           <div className="a-kpi-top"><span>Registered clients</span><i><IUsers size={16} /></i></div>
           <strong>{totalClients}</strong>
           <small>+{newN("client")} in the {periodLabel}</small>
-        </div>
-        <div className="a-kpi">
+        </Link>
+        <Link href="/admin/users?role=psychologist" className="a-kpi link">
+
           <div className="a-kpi-top"><span>Psychologists</span><i><IActivity size={16} /></i></div>
           <strong>{totalPsy}</strong>
           <small>{v.approved ?? 0} verified · +{newN("psychologist")} new</small>
-        </div>
+      
+        </Link>
         <Link href="/admin/users?status=deactivated" className="a-kpi link">
           <div className="a-kpi-top"><span>Restricted accounts</span><i><IBan size={16} /></i></div>
           <strong>{restricted}</strong>

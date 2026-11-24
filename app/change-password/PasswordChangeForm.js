@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { PasswordField } from "@/components/Field";
 
 export default function PasswordChangeForm() {
-  const router = useRouter();
   const [values, setValues] = useState({ password: "", confirmPassword: "" });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -34,8 +32,7 @@ export default function PasswordChangeForm() {
       const data = await response.json();
       if (!response.ok)
         return setErrors(data.errors ?? { form: "Something went wrong. Please try again." });
-      router.replace("/admin");
-      router.refresh();
+      window.location.replace("/admin");
     } catch {
       setErrors({ form: "Can't reach Sakoon. Check your internet connection and try again." });
     } finally {

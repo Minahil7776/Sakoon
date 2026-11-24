@@ -5,9 +5,8 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
-import { destroySession } from "@/lib/auth";
 import { BOOKABLE_THRESHOLD, computeCompleteness } from "@/lib/profile";
-import { sendAdminCreatedEmail, verifyMailTransport } from "@/lib/mailer";
+import { sendAdminTransferEmail, verifyMailTransport } from "@/lib/mailer";
 
 const statusSchema = z.object({
   userId: z.string().uuid(),
@@ -45,6 +44,10 @@ export async function setUserStatus(input) {
   ]);
 
   revalidatePath("/admin", "layout");
+  if (target.role === "psychologist") {
+    revalidatePath("/dashboard", "page");
+    revalidatePath("/dashboard/psychologists", "page");
+  }
   return { ok: true };
 }
 
@@ -85,17 +88,11 @@ export async function transferAdminAccess(input) {
         where: { email },
         select: { id: true, role: true },
       });
+      if (existing?.id === admin.id)
+        return { ok: false, error: "Enter a different email so your admin access remains available until the replacement signs in." };
       if (existing && existing.role !== "admin")
         return { ok: false, error: "That email belongs to a non-admin account. Enter a different email address." };
 
-      const deactivated = await tx.user.updateMany({
-        where: {
-          role: "admin",
-          status: "active",
-          ...(existing ? { id: { not: existing.id } } : {}),
-        },
-        data: { status: "deactivated" },
-      });
       const replacement = existing
         ? await tx.user.update({
             where: { id: existing.id },
@@ -116,10 +113,10 @@ export async function transferAdminAccess(input) {
       await tx.auditLog.create({
         data: {
           actorId: admin.id,
-          action: "admin.access_transferred",
+          action: "admin.access_transfer_started",
           targetType: "user",
           targetId: replacement.id,
-          metadata: { replacementEmail: email, deactivatedAdminCount: deactivated.count },
+          metadata: { replacementEmail: email, accountReused: !!existing },
         },
       });
 
@@ -130,13 +127,12 @@ export async function transferAdminAccess(input) {
     let emailSent = true;
     let passwordIncluded = false;
     try {
-      ({ passwordIncluded } = await sendAdminCreatedEmail(email, password));
+      ({ passwordIncluded } = await sendAdminTransferEmail(email, password));
     } catch (error) {
       console.error("new admin notification email failed", error.message);
       emailSent = false;
     }
 
-    await destroySession();
     revalidatePath("/admin", "layout");
     return { ok: true, emailSent, passwordIncluded, accountReused: result.accountReused };
   } catch (error) {
@@ -175,7 +171,8 @@ export async function reviewPsychologist(input) {
     },
   });
   if (!profile) return { ok: false, error: "Psychologist not found." };
-  if (decision === "approved" && computeCompleteness(profile).percent < BOOKABLE_THRESHOLD)
+  const profileStrength = computeCompleteness(profile).percent;
+  if (decision === "approved" && profileStrength < BOOKABLE_THRESHOLD)
     return { ok: false, error: `The psychologist must complete at least ${BOOKABLE_THRESHOLD}% of their profile before approval.` };
 
   await prisma.$transaction([
@@ -183,6 +180,7 @@ export async function reviewPsychologist(input) {
       where: { userId },
       data: {
         verificationStatus: decision,
+        profileStrength,
         reviewNote: decision === "approved" ? null : note,
         reviewedAt: new Date(),
         reviewedBy: admin.id,
@@ -205,5 +203,7 @@ export async function reviewPsychologist(input) {
   ]);
 
   revalidatePath("/admin", "layout");
+  revalidatePath("/dashboard", "page");
+  revalidatePath("/dashboard/psychologists", "page");
   return { ok: true };
 }

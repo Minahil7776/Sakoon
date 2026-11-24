@@ -24,10 +24,7 @@ export default async function AdminLayout({ children }) {
     <div className="a-shell">
       <aside className="a-side">
         <Link href="/admin" className="a-brand">
-          <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
-            <circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M14 7v14M7 14h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
+         <img className="sakoon-logo" src="/sakoon_logo.jfif" alt="Sakoon Admin" />
           Sakoon <small>Admin</small>
         </Link>
         <Suspense fallback={<AdminNav pending={0} />}>

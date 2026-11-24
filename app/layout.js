@@ -11,6 +11,9 @@ const body = Figtree({ subsets: ["latin"], variable: "--font-body" });
 export const metadata = {
   title: "Sakoon",
   description: "Private online consultations with verified psychologists.",
+  icons: {
+    icon: "/sakoon_logo.jfif",
+  },
 };
 
 export default function RootLayout({ children }) {
