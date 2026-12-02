@@ -213,108 +213,46 @@ body:has(.landing)::-webkit-scrollbar {
 .landing .logo { font-family: var(--font-display), Georgia, serif; font-size: 1.5rem; font-weight: 600; letter-spacing: -.05em; }
 .landing .hero {
   position: relative;
-  display: flex;
-  min-height: min(950px, 100svh);
-  flex-direction: column;
+  display: grid;
+  min-height: min(900px, 100svh);
   align-items: center;
-  justify-content: center;
   overflow: hidden;
-  padding: 9rem 6vw 6rem;
-  text-align: center;
-  background:
-    radial-gradient(ellipse at 20% 24%, rgba(241, 215, 119, .18), transparent 28%),
-    radial-gradient(ellipse at 75% 42%, rgba(196, 213, 233, .78), transparent 38%),
-    linear-gradient(125deg, #fbfbf8 8%, #eff3f5 54%, #e8e7f2 100%);
-  background-size: 140% 140%;
-  animation: landing-drift 20s ease-in-out infinite alternate;
+  padding: 9rem clamp(7vw, 10vw, 11rem) 6rem;
+  text-align: left;
+  background-color: var(--landing-paper);
+  background-image:
+    linear-gradient(90deg, rgba(247, 248, 246, .97) 0%, rgba(247, 248, 246, .9) 38%, rgba(247, 248, 246, .42) 68%, rgba(247, 248, 246, .08) 100%),
+    url("/Hero.png");
+  background-position: center, center right;
+  background-size: cover, cover;
+  background-repeat: no-repeat;
 }
-@keyframes landing-drift { to { background-position: 100% 80%; } }
-.landing .slab { position: absolute; z-index: 2; pointer-events: none; border-radius: 999px; background: rgba(49, 86, 102, .08); }
-.landing .s1 { top: 26%; right: -9rem; width: 30rem; height: 3.5rem; transform: rotate(-32deg); }
-.landing .s2 { bottom: 17%; left: -12rem; width: 38rem; height: 1px; transform: rotate(-20deg); }
-.landing .hero .h1 {
-  position: absolute;
-  top: 12%;
-  left: 50%;
+.landing .heroCopy {
+  position: relative;
   z-index: 3;
-  width: min(84vw, 1100px);
-  max-width: none;
-  font-size: clamp(3.5rem, 8vw, 7.5rem);
-  line-height: .92;
-  text-align: center;
-  text-shadow: 0 2px 24px rgba(247, 248, 246, .88);
-  translate: -50% 0;
+  display: grid;
+  width: min(100%, 48rem);
+  justify-items: start;
+  gap: clamp(1.1rem, 2vw, 1.65rem);
+}
+.landing .hero .h1 {
+  position: static;
+  width: auto;
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(3.2rem, 6vw, 6rem);
+  line-height: .98;
+  text-align: left;
+  text-shadow: none;
+  translate: none;
 }
 .landing .heroIntro {
-  position: absolute;
-  top: 48%;
-  right: 6vw;
-  z-index: 3;
-  width: min(18rem, 21vw);
+  width: min(31rem, 100%);
   text-align: left;
 }
-.landing .heroIntro p { margin: 0; color: #47616b; }
+.landing .heroIntro p { margin: 0; color: #405b4d; font-size: clamp(1rem, 1.25vw, 1.12rem); }
 .landing .heroAction {
-  position: absolute;
-  top: 49%;
-  left: 6vw;
-  z-index: 3;
-}
-.landing .heroAction .btn.solid.big {
-  min-height: 42px;
-  gap: .75rem;
-  padding: .45rem .55rem .45rem 1rem;
-  background: #f3df70;
-  color: #244652;
-  box-shadow: 0 8px 20px rgba(49, 86, 102, .12);
-}
-.landing .heroAction .btn.solid.big::after {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border-radius: 50%;
-  background: #315666;
-  color: #fff;
-  content: "→";
-  font-size: 1rem;
-}
-.landing .heroAction .btn.solid.big:hover {
-  background: var(--landing-ink);
-  color: #fff;
-}
-.landing .heroAction .btn.solid.big:hover::after { background: transparent; }
-
-.landing .brainWrap {
-  position: absolute;
-  top: 70%;
-  left: 50%;
-  z-index: 2;
-  display: grid;
-  width: min(44vw, 500px);
-  height: min(78vh, 620px);
-  place-items: center;
-  translate: -50% -50%;
-}
-.landing .brainWrap::before {
-  position: absolute;
-  z-index: -1;
-  inset: 10%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, .85), rgba(191, 212, 231, .38) 56%, transparent 72%);
-  content: "";
-}
-.landing .brainImage {
-  display: block;
-  width: auto;
-  height: min(78vh, 620px);
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  filter: drop-shadow(0 28px 55px rgba(28, 61, 80, .2));
-  -webkit-mask-image: radial-gradient(ellipse 70% 82% at 50% 42%, #000 32%, transparent 82%);
-  mask-image: radial-gradient(ellipse 70% 82% at 50% 42%, #000 32%, transparent 82%);
+  width: fit-content;
 }
 .landing .fl {
   position: absolute;
@@ -354,33 +292,6 @@ body:has(.landing)::-webkit-scrollbar {
 }
 .landing .heroHighlights .f1 { flex-direction: row; }
 .landing .heroHighlights .f4 { width: auto; height: auto; border-radius: 18px; }
-.landing .hero .heroHighlights {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: block;
-  width: auto;
-  margin: 0;
-  pointer-events: none;
-}
-.landing .hero .heroHighlights .fl {
-  position: absolute;
-  inset: auto;
-  width: max-content;
-  max-width: min(18rem, 42vw);
-  min-width: 0;
-  pointer-events: auto;
-}
-.landing .hero .heroHighlights .f1 { right: 6vw; bottom: 12%; }
-.landing .hero .heroHighlights .f2 { top: 24%; right: 6vw; }
-.landing .hero .heroHighlights .f3 { top: 64%; right: 18vw; }
-.landing .hero .heroHighlights .f4 {
-  top: 38%;
-  right: 27vw;
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-}
 .landing .dot { width: 9px; height: 9px; border-radius: 50%; background: #48a982; }
 .landing .avatar { display: grid; width: 46px; height: 46px; flex: none; place-items: center; border-radius: 50%; color: #fff; font-weight: 600; }
 .landing .intro { position: relative; padding: clamp(8rem, 17vw, 15rem) 8vw; }
@@ -511,17 +422,19 @@ body:has(.landing)::-webkit-scrollbar {
 @media (max-width: 860px) {
   .landing .nav { padding: 1rem 5vw; }
   .landing .nav nav { display: none; }
-  .landing .hero { min-height: min(850px, 100svh); padding: 9rem 7vw 4rem; }
-  .landing .hero .h1 { width: 90vw; max-width: none; font-size: clamp(3rem, 8vw, 5rem); }
-  .landing .heroIntro { top: auto; right: 7vw; bottom: 23%; left: 7vw; width: auto; text-align: center; }
-  .landing .heroAction { top: auto; bottom: 12%; left: 50%; translate: -50% 0; }
-  .landing .brainWrap { width: min(78vw, 400px); height: min(68vh, 540px); margin: 0; }
-  .landing .brainImage { height: min(68vh, 540px); }
+  .landing .hero {
+    min-height: min(820px, 100svh);
+    padding: 8rem 7vw 5rem;
+    background-image:
+      linear-gradient(90deg, rgba(247, 248, 246, .96) 0%, rgba(247, 248, 246, .86) 55%, rgba(247, 248, 246, .48) 100%),
+      url("/Hero.png");
+    background-position: center, 62% center;
+  }
+  .landing .heroCopy { width: min(100%, 36rem); }
+  .landing .hero .h1 { width: auto; max-width: 16ch; font-size: clamp(3rem, 8vw, 5rem); }
+  .landing .heroIntro { width: min(30rem, 100%); text-align: left; }
+  .landing .heroAction { position: static; translate: none; }
   .landing .heroHighlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .landing .hero .heroHighlights .f1 { right: 5vw; bottom: 31%; }
-  .landing .hero .heroHighlights .f2 { top: 22%; right: 5vw; }
-  .landing .hero .heroHighlights .f3 { top: 51%; right: 5vw; }
-  .landing .hero .heroHighlights .f4 { top: 37%; right: 5vw; }
   .landing .intro { min-height: 0; }
   .landing .intro .heroHighlights {
     position: relative;
@@ -552,8 +465,16 @@ body:has(.landing)::-webkit-scrollbar {
 }
 @media (max-width: 520px) {
   .landing .navr .btn { min-height: 40px; padding: .55rem .8rem; font-size: .82rem; }
-  .landing .hero { padding-inline: 6vw; }
-  .landing .hero .h1 { width: 92vw; font-size: clamp(2.8rem, 11vw, 4rem); }
+  .landing .hero {
+    min-height: min(760px, 100svh);
+    padding: 7.5rem 6vw 4rem;
+    background-image:
+      linear-gradient(180deg, rgba(247, 248, 246, .96) 0%, rgba(247, 248, 246, .9) 48%, rgba(247, 248, 246, .5) 100%),
+      url("/Hero.png");
+    background-position: center, 62% center;
+  }
+  .landing .hero .h1 { font-size: clamp(2.7rem, 11vw, 3.8rem); }
+  .landing .heroIntro p { max-width: 32ch; font-size: .98rem; }
   .landing .heroHighlights { grid-template-columns: 1fr; }
   .landing .featRow { grid-template-columns: 1fr; }
   .landing .ft, .landing .ft:nth-child(even) { margin: 0; }

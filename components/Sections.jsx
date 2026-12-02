@@ -14,27 +14,18 @@ export function Nav() {
 
 export function Hero() {
   return (  
-      <section id="top" className="hero">
-      
-      
-      <div className="slab s1" /><div className="slab s2" />
-      <Reveal as="h1" className="h1">Your mind deserves<br />a safe space.</Reveal>
-      <Reveal delay={.2} className="heroIntro"><p>Sakoon connects you with verified psychologists for private, one-to-one online consultations.</p></Reveal>
-      <Reveal delay={.3} className="heroAction"><Link href="/register" className="btn solid big">Start Your Journey</Link></Reveal>
-      <Parallax className="brainWrap" from={0} to={-80}>
-        <img src="/Brain.jfif" alt="Glowing brain illustration" className="brainImage" />
-      </Parallax>
-      {/* <section className="heroHighlights" aria-label="Consultation highlights">
-      <Float className="fl f1" d={0}><Avatar name="Dr Amna Rauf" hue={250} /><div><b>Dr. Amna Rauf</b><small>Anxiety & trauma</small></div></Float>
-      <Float className="fl f2" d={1}><small>Upcoming</small><b>Thu, 4:30 pm</b><small>Video session · 50 min</small></Float>
-      <Float className="fl f3" d={2}><i className="dot" /> Online now</Float>
-      <Float className="fl f4" d={.5}><b>4.9</b><small>verified rating</small></Float>
-    </section> */}
-      
+    <section id="top" className="hero">
+      <div className="heroCopy">
+        <Reveal as="h1" className="h1">Your mind deserves<br />a safe space.</Reveal>
+        <Reveal delay={.2} className="heroIntro">
+          <p>Sakoon connects you with verified psychologists for private, one-to-one online consultations.</p>
+        </Reveal>
+        <Reveal delay={.3} className="heroAction">
+          <Link href="/register" className="btn solid big">Start Your Journey</Link>
+        </Reveal>
+      </div>
     </section>
-    
-    
-      );
+  );
 }
 
 export function Intro() {
