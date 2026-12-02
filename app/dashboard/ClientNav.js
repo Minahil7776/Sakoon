@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 const ITEMS = [
   { href: "/dashboard", label: "Home", exact: true },
   { href: "/dashboard/psychologists", label: "Find a psychologist" },
+  { href: "/dashboard/appointments", label: "My appointments" },
 ];
 
 export default function ClientNav() {

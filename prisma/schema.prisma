@@ -34,9 +34,12 @@ enum QualificationType {
 }
 
 enum ConsultationStatus {
+  pending
   scheduled
+  confirmed
   completed
   cancelled
+  declined
   no_show
 }
 
@@ -127,6 +130,7 @@ model Consultation {
   client       ClientProfile         @relation("ConsultationClient", fields: [clientId], references: [userId], onDelete: Restrict)
   psychologist PsychologistProfile   @relation("ConsultationPsychologist", fields: [psychologistId], references: [userId], onDelete: Restrict)
   payments     ConsultationPayment[]
+  clinicalNotes ClinicalNote[]
 
   @@index([status, completedAt])
   @@index([clientId, scheduledAt])
@@ -220,3 +224,61 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
 }
+
+
+model ClinicalNote {
+  id               String   @id @default(uuid()) @db.Uuid
+  consultationId   String   @map("consultation_id") @db.Uuid
+  psychologistId   String   @map("psychologist_id") @db.Uuid
+  title            String
+  content          String
+  sharedWithClient Boolean  @default(false) @map("shared_with_client")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  consultation Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+
+  @@index([consultationId])
+  @@index([psychologistId])
+  @@map("clinical_notes")
+}
+
+model RecommendedExercise {
+  id             String   @id @default(uuid()) @db.Uuid
+  clientId       String   @map("client_id") @db.Uuid
+  psychologistId String   @map("psychologist_id") @db.Uuid
+  title          String
+  description    String
+  instructions   String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([clientId, createdAt])
+  @@map("recommended_exercises")
+}
+
+model JournalEntry {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  title     String?
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([clientId, createdAt])
+  @@map("journal_entries")
+}
+
+model MentalHealthResource {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+  category    String
+  imageUrl    String?  @map("image_url")
+  resourceUrl String?  @map("resource_url")
+  isPublished Boolean  @default(false) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([isPublished, createdAt])
+  @@map("mental_health_resources")
+}
+

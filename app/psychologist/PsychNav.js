@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IGrid, ICard, IEye } from "./icons";
+import { IGrid, ICard, IEye, ICalendar } from "./icons";
 
 const ITEMS = [
   { href: "/psychologist", label: "Overview", icon: IGrid },
+  { href: "/psychologist/appointments", label: "Appointments", icon: ICalendar },
   { href: "/psychologist/profile", label: "Profile & credentials", icon: ICard },
   { href: "/psychologist/profile/preview", label: "Preview as client", icon: IEye },
 ];

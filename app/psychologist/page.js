@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requirePsychologist } from "@/lib/psychologist";
 import { getOwnProfile, computeCompleteness, visibilityOf, BOOKABLE_THRESHOLD } from "@/lib/profile";
+import { prisma } from "@/lib/prisma";
 import { InstantToggle, ResubmitButton } from "./controls";
 import { Meter, STATUS, SECTION_HREF } from "./ui";
 import { ICheck, IArrow } from "./icons";
@@ -10,7 +11,12 @@ const TZ = "Asia/Karachi";
 
 export default async function Overview() {
   const user = await requirePsychologist();
-  const profile = await getOwnProfile(user.id);
+  const [profile, pendingRequests] = await Promise.all([
+    getOwnProfile(user.id),
+    prisma.consultation.count({
+      where: { psychologistId: user.id, status: "pending" },
+    }),
+  ]);
   const c = computeCompleteness(profile);
   const vis = visibilityOf(profile, c.percent);
   const st = STATUS[profile.verificationStatus];
@@ -89,6 +95,23 @@ export default async function Overview() {
         </section>
 
         <div className="p-stack">
+          <section className="p-panel p-request-panel">
+            <div className="p-panel-head">
+              <div>
+                <h2>Appointment requests</h2>
+                <p className="p-sub">
+                  {pendingRequests
+                    ? `${pendingRequests} client request${pendingRequests === 1 ? "" : "s"} need your attention.`
+                    : "New client bookings will appear here for your review."}
+                </p>
+              </div>
+              <strong className="p-request-count" aria-label={`${pendingRequests} pending requests`}>
+                {pendingRequests}
+              </strong>
+            </div>
+            <Link href="/psychologist/appointments" className="p-btn">Open appointments <IArrow size={15} /></Link>
+          </section>
+
           <section className="p-panel">
             <div className="p-panel-head"><h2>Needs your attention</h2></div>
             {needsReview ? (

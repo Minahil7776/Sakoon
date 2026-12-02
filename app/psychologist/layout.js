@@ -18,17 +18,16 @@ export default async function PsychologistLayout({ children }) {
     <div className="p-shell">
       <aside className="p-side">
         <Link href="/psychologist" className="p-brand">
-          <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
-            <circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M14 7v14M7 14h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
+          <img className="p-logo" src="/sakoon_logo.jfif" alt="Sakoon" />
           Sakoon
         </Link>
-
+        <Link href="/psychologist/profile" className="p-me-link">
         <div className="p-me">
+          
           <Avatar name={user.fullName} url={profile.photoUrl} />
           <div><strong>{user.fullName}</strong><span>{profile.title ?? "Psychologist"}</span></div>
         </div>
+        </Link>
 
         <PsychNav />
 

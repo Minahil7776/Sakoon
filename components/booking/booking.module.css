@@ -1,0 +1,24 @@
+.form { display: grid; gap: 14px; }
+.field { display: grid; gap: 7px; font-size: 0.86rem; font-weight: 700; }
+.field input, .field select, .field textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-weight: 400; padding: 11px 12px; }
+.field textarea { resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(31,122,115,.12); }
+.days, .slots { display: flex; flex-wrap: wrap; gap: 7px; }
+.slot { min-height: 38px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); padding: 7px 10px; font: inherit; font-weight: 600; cursor: pointer; }
+.slot[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.slot:disabled { opacity: .42; cursor: not-allowed; text-decoration: line-through; }
+.primary { min-height: 44px; border: 0; border-radius: 10px; background: var(--teal); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.primary:hover { background: var(--teal-dark); }
+.primary:disabled { opacity: .55; cursor: progress; }
+.error { margin: 0; color: var(--danger); font-size: 0.86rem; }
+.success { margin: 0; padding: 11px 12px; border: 1px solid #c5e0d9; border-radius: 10px; background: #eff8f5; color: var(--teal-dark); font-size: 0.86rem; }
+.success a { display: inline-block; margin-left: 4px; color: var(--teal-dark); font-weight: 700; }
+.muted { color: var(--muted); }
+.panel { display: grid; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.panelHead { display: flex; align-items: center; justify-content: space-between; border-left: 3px solid var(--teal); padding-left: 10px; }
+.panelHead h2 { margin: 0; font-size: 1rem; }
+.link { color: var(--teal-dark); font-size: 0.86rem; }
+.request { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--mist); border-radius: 10px; padding: 10px 12px; }
+.request div { display: grid; }
+.request small { color: var(--muted); }
+.chip { border-radius: 99px; background: #dcefeb; color: var(--teal-dark); padding: 4px 9px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
