@@ -4,8 +4,8 @@
 .p-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px; color: var(--ink); text-decoration: none; font-family: var(--font-display), serif; font-size: 1.4rem; font-weight: 600; }
 .p-me { display: flex; align-items: center; gap: 10px; padding: 10px; background: #eaf4f1; border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
 .p-me div { min-width: 0; }
-.p-me strong, .p-me span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.p-me span { color: var(--muted); font-size: 0.82rem; }
+.p-me strong, .p-me > div span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-me > div span { color: var(--muted); font-size: 0.82rem; }
 .p-avatar { flex: none; border-radius: 50%; object-fit: cover; background: #cfe6e1; color: var(--teal-dark); display: grid; place-items: center; font-weight: 700; }
 .p-nav { display: grid; gap: 4px; }
 .p-nav a { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font-weight: 500; }
@@ -38,6 +38,8 @@
 .p-instant { display: grid; gap: 6px; justify-items: end; }
 .p-ok { color: #12624f; font-weight: 600; font-size: 0.9rem; }
 .p-err { color: var(--danger); font-size: 0.88rem; margin: 6px 0 0; }
+.p-availability { display: grid; gap: 4px; justify-items: end; text-align: right; }
+.p-availability span { color: var(--muted); font-size: 0.88rem; }
 
 /* KPI */
 .p-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
@@ -73,15 +75,23 @@
 .p-check li:first-child { border-top: 0; }
 .p-check i { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1.5px solid #b9cfca; display: grid; place-items: center; color: #fff; }
 .p-check li.done i { background: var(--teal); border-color: var(--teal); }
-.p-check li.done span { color: var(--muted); }
+.p-check li.done a { color: var(--muted); }
 .p-check a { color: var(--ink); font-weight: 600; text-decoration: none; }
 .p-check a:hover { color: var(--teal-dark); text-decoration: underline; }
+.p-check a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
 .p-check b { margin-left: auto; font-size: 0.82rem; color: var(--muted); }
 .p-note { display: grid; gap: 6px; justify-items: start; padding: 14px; border-radius: 12px; background: var(--mist); border: 1px solid var(--line); margin-bottom: 10px; }
 .p-note p { margin: 0; color: var(--muted); font-size: 0.92rem; white-space: pre-line; }
 .p-note.warn { background: #fffaf0; border-color: #ecd29c; }
 .p-note.info { background: #eef2fc; border-color: #c9d5f2; }
 .p-note.bad { background: var(--danger-bg); border-color: #efc9c4; }
+.p-upcoming-list { display: grid; gap: 10px; margin-bottom: 14px; }
+.p-upcoming-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, auto); align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #f7fbfa; }
+.p-upcoming-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.p-upcoming-person > div { display: grid; min-width: 0; }
+.p-upcoming-person strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-upcoming-person span, .p-upcoming-time span { color: var(--muted); font-size: 0.84rem; }
+.p-upcoming-time { display: grid; text-align: right; }
 .p-banner { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; background: #e1f3ec; color: #12624f; }
 .p-banner.warn { background: #fdf0d9; color: #8a550a; }
 
@@ -136,7 +146,13 @@
 .p-add h3 { margin: 0; font-size: 0.95rem; }
 
 @media (max-width: 1100px) { .p-kpis { grid-template-columns: repeat(2, 1fr); } .p-cols, .p-editor { grid-template-columns: 1fr; } .p-aside { position: static; order: -1; } }
-@media (max-width: 600px) { .p-experience-cards li { flex-direction: column; } .p-experience-card-actions { align-self: flex-end; } }
+@media (max-width: 600px) {
+  .p-experience-cards li { flex-direction: column; }
+  .p-experience-card-actions { align-self: flex-end; }
+  .p-availability { justify-items: start; text-align: left; }
+  .p-upcoming-item { grid-template-columns: 1fr; }
+  .p-upcoming-time { text-align: left; padding-left: 50px; }
+}
 @media (max-width: 860px) {
   .p-shell { grid-template-columns: 1fr; }
   .p-side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 14px; }

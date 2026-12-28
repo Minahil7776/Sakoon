@@ -55,17 +55,17 @@ enum PaymentRecordStatus {
 }
 
 model User {
-  id            String        @id @default(uuid()) @db.Uuid
-  fullName      String        @map("full_name")
-  email         String        @unique // always stored lowercase
-  phone         String?
-  passwordHash  String        @map("password_hash")
-  role          Role
-  status        AccountStatus @default(active)
-  emailVerified Boolean       @default(false) @map("email_verified")
-  mustChangePassword Boolean  @default(false) @map("must_change_password")
-  timezone      String        @default("Asia/Karachi")
-  createdAt     DateTime      @default(now()) @map("created_at")
+  id                 String        @id @default(uuid()) @db.Uuid
+  fullName           String        @map("full_name")
+  email              String        @unique // always stored lowercase
+  phone              String?
+  passwordHash       String        @map("password_hash")
+  role               Role
+  status             AccountStatus @default(active)
+  emailVerified      Boolean       @default(false) @map("email_verified")
+  mustChangePassword Boolean       @default(false) @map("must_change_password")
+  timezone           String        @default("Asia/Karachi")
+  createdAt          DateTime      @default(now()) @map("created_at")
 
   clientProfile       ClientProfile?
   psychologistProfile PsychologistProfile?
@@ -74,6 +74,17 @@ model User {
   @@index([role, status])
   @@index([createdAt])
   @@map("users")
+}
+
+model RegistrationVerification {
+  email     String   @id
+  codeHash  String   @map("code_hash")
+  expiresAt DateTime @map("expires_at")
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([expiresAt])
+  @@map("registration_verifications")
 }
 
 model ClientProfile {
@@ -127,9 +138,9 @@ model Consultation {
   completedAt    DateTime?          @map("completed_at")
   createdAt      DateTime           @default(now()) @map("created_at")
 
-  client       ClientProfile         @relation("ConsultationClient", fields: [clientId], references: [userId], onDelete: Restrict)
-  psychologist PsychologistProfile   @relation("ConsultationPsychologist", fields: [psychologistId], references: [userId], onDelete: Restrict)
-  payments     ConsultationPayment[]
+  client        ClientProfile         @relation("ConsultationClient", fields: [clientId], references: [userId], onDelete: Restrict)
+  psychologist  PsychologistProfile   @relation("ConsultationPsychologist", fields: [psychologistId], references: [userId], onDelete: Restrict)
+  payments      ConsultationPayment[]
   clinicalNotes ClinicalNote[]
 
   @@index([status, completedAt])
@@ -225,7 +236,6 @@ model AuditLog {
   @@map("audit_logs")
 }
 
-
 model ClinicalNote {
   id               String   @id @default(uuid()) @db.Uuid
   consultationId   String   @map("consultation_id") @db.Uuid
@@ -281,4 +291,3 @@ model MentalHealthResource {
   @@index([isPublished, createdAt])
   @@map("mental_health_resources")
 }
-

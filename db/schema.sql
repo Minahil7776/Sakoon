@@ -17,6 +17,16 @@ create table if not exists users (
 alter table users add column if not exists must_change_password boolean not null default false;
 create unique index if not exists users_email_unique on users (lower(email));
 
+create table if not exists registration_verifications (
+  email      text primary key,
+  code_hash  text not null,
+  expires_at timestamptz not null,
+  attempts   integer not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists registration_verifications_expires_at_idx
+  on registration_verifications (expires_at);
+
 create table if not exists client_profiles (
   user_id uuid primary key references users(id) on delete cascade
 );
@@ -33,3 +43,4 @@ create table if not exists psychologist_profiles (
 alter table users                 enable row level security;
 alter table client_profiles       enable row level security;
 alter table psychologist_profiles enable row level security;
+alter table registration_verifications enable row level security;

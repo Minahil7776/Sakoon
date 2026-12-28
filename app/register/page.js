@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import AuthShell from "@/components/AuthShell";
 import { Field, PasswordField, SelectField } from "@/components/Field";
@@ -45,24 +45,68 @@ export default function RegisterPage() {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [verificationCode, setVerificationCode] = useState("");
+  const [resendIn, setResendIn] = useState(0);
 
   const isPsy = role === "psychologist";
   const last = isPsy ? 3 : 2;
+  const verificationStep = last + 1;
+  const progressStep = step - 1;
+  const progressTotal = verificationStep - 1;
   const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.value }));
   const err = (k) => errors[k];
 
-  async function submit() {
+  useEffect(() => {
+    if (step !== verificationStep || resendIn <= 0) return;
+    const timer = setTimeout(() => setResendIn((n) => Math.max(0, n - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [resendIn, step, verificationStep]);
+
+  async function sendVerificationCode() {
     setLoading(true);
+    setErrors({});
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, role }),
+        body: JSON.stringify({ action: "send-code", registration: { ...values, role } }),
       });
       const data = await res.json();
       if (!res.ok) {
         const errs = data.errors ?? { form: "Something went wrong. Please try again." };
         const steps = Object.keys(errs).map((k) => STEP_OF[k]).filter(Boolean);
+        if (steps.length) setStep(Math.min(...steps));
+        return setErrors(errs);
+      }
+      setVerificationCode("");
+      setResendIn(60);
+      setStep(verificationStep);
+    } catch {
+      setErrors({ form: "Can't reach Sakoon. Check your internet connection and try again." });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function verifyAndCreateAccount() {
+    setLoading(true);
+    setErrors({});
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "verify-code",
+          registration: { ...values, role },
+          code: verificationCode,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const errs = data.errors ?? { form: "Something went wrong. Please try again." };
+        const steps = Object.keys(errs).map((k) =>
+          k === "verificationCode" ? verificationStep : STEP_OF[k]
+        ).filter(Boolean);
         if (steps.length) setStep(Math.min(...steps));
         return setErrors(errs);
       }
@@ -77,11 +121,16 @@ export default function RegisterPage() {
   function onSubmit(e) {
     e.preventDefault();
     if (loading) return;
+    if (step === verificationStep) {
+      if (!/^\d{6}$/.test(verificationCode))
+        return setErrors({ verificationCode: "Enter the 6-digit code from your email." });
+      return verifyAndCreateAccount();
+    }
     const found = localErrors(step, values);
     if (Object.keys(found).length) return setErrors(found);
     setErrors({});
     if (step < last) setStep(step + 1);
-    else submit();
+    else sendVerificationCode();
   }
 
   const heading = {
@@ -91,10 +140,12 @@ export default function RegisterPage() {
 
   return (
     <AuthShell>
-      <div className="progress" role="progressbar" aria-valuemin={1} aria-valuemax={last} aria-valuenow={step}
-        aria-label={`Step ${step} of ${last}`}>
-        <span style={{ width: `${(step / last) * 100}%` }} />
-      </div>
+      {step > 1 && (
+        <div className="progress" role="progressbar" aria-valuemin={1} aria-valuemax={progressTotal} aria-valuenow={progressStep}
+          aria-label={`Step ${progressStep} of ${progressTotal}`}>
+          <span style={{ width: `${(progressStep / progressTotal) * 100}%` }} />
+        </div>
+      )}
 
       {step === 1 ? (
         <>
@@ -114,11 +165,22 @@ export default function RegisterPage() {
       ) : (
         <>
           <button type="button" className="back" onClick={() => { setErrors({}); setStep(step - 1); }}>← Back</button>
-          <h1>{heading[0]}</h1>
-          <p className="lead">{heading[1]}</p>
+          <h1>{step === verificationStep ? "Verify your email" : heading[0]}</h1>
+          <p className="lead">
+            {step === verificationStep
+              ? `We sent a 6-digit code to ${values.email}. Enter it below to finish creating your account.`
+              : heading[1]}
+          </p>
 
           <form onSubmit={onSubmit} noValidate aria-busy={loading}>
             {errors.form && <div className="alert" role="alert">{errors.form}</div>}
+
+            {step === verificationStep && (
+              <Field id="verificationCode" label="Verification code" type="text" inputMode="numeric"
+                autoComplete="one-time-code" maxLength={6} value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                error={err("verificationCode")} hint="The code expires in 10 minutes." required />
+            )}
 
             {step === 2 && (
               <>
@@ -137,7 +199,7 @@ export default function RegisterPage() {
               </>
             )}
 
-            {step === 3 && (
+            {step === 3 && isPsy && (
               <>
                 <SelectField id="title" label="Professional title" options={TITLES} value={values.title}
                   onChange={set("title")} error={err("title")} />
@@ -149,9 +211,17 @@ export default function RegisterPage() {
             )}
 
             <button className="btn" disabled={loading}>
-              {loading ? "Creating account…" : step < last ? "Continue" : "Create account"}
+              {loading
+                ? (step === verificationStep ? "Verifying…" : "Sending code…")
+                : step === verificationStep ? "Verify and create account" : step < last ? "Continue" : "Register"}
             </button>
-            {step === last && <p className="fine">By continuing you agree to our Terms of Service and Privacy Policy.</p>}
+            {step === verificationStep && (
+              <button type="button" className="back" disabled={loading || resendIn > 0}
+                onClick={sendVerificationCode}>
+                {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
+              </button>
+            )}
+            {step === last && <p className="fine">By registering you agree to our Terms of Service and Privacy Policy.</p>}
           </form>
         </>
       )}

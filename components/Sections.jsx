@@ -77,7 +77,7 @@ export function Features() {
   );
 }
 
-const DOCS = [["Dr. Amna Rauf", "Anxiety & trauma", "11 yrs", "Today, 4:30 pm", 250], ["Dr. Bilal Qureshi", "Depression & grief", "8 yrs", "Tomorrow, 10:00 am", 210], ["Dr. Hina Saeed", "Couples & family", "14 yrs", "Fri, 2:00 pm", 285]];
+const DOCS = [["Dr. Amna Rauf", "Anxiety & trauma", "11 yrs", "Today, 4:30 pm", 130], ["Dr. Bilal Qureshi", "Depression & grief", "8 yrs", "Tomorrow, 10:00 am", 105], ["Dr. Hina Saeed", "Couples & family", "14 yrs", "Fri, 2:00 pm", 150]];
 export function Team() {
   return (
     <section id="team" className="team">

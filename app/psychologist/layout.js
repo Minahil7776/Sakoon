@@ -9,7 +9,7 @@ import { ILogout } from "./icons";
 export const metadata = { title: "Psychologist — Sakoon", robots: { index: false, follow: false } };
 
 export default async function PsychologistLayout({ children }) {
-  const user = await requirePsychologist();
+  const user = await requirePsychologist({ allowInactive: true });
   const profile = await getOwnProfile(user.id);
   const st = STATUS[profile.verificationStatus];
   const license = profile.qualifications.find((q) => q.type === "license");
