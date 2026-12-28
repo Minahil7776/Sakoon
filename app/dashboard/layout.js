@@ -35,7 +35,7 @@ export default async function ClientLayout({ children }) {
       <main className="c-main">{children}</main>
 
       <footer className="c-foot">
-        <p>© {new Date().getFullYear()} Sakoon. Sakoon doesn’t replace emergency care. If you’re in immediate danger, call your local emergency number ({EMERGENCY_NUMBER}).</p>
+        <p>© {new Date().getFullYear()} Sakoon. In an emergency, call {EMERGENCY_NUMBER}. Sakoon is not emergency care.</p>
       </footer>
     </div>
   );
