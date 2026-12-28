@@ -9,11 +9,14 @@ export default function NavigationLoader() {
   const searchParams = useSearchParams();
   const routeKey = `${pathname ?? ""}?${searchParams.toString()}`;
   const currentRoute = useRef(routeKey);
+  const pendingTimer = useRef(null);
   const [pending, setPending] = useState(false);
 
   currentRoute.current = routeKey;
 
   useEffect(() => {
+    window.clearTimeout(pendingTimer.current);
+    pendingTimer.current = null;
     setPending(false);
   }, [routeKey]);
 
@@ -21,7 +24,12 @@ export default function NavigationLoader() {
     function showFor(url) {
       if (url.origin !== window.location.origin) return;
       const target = `${url.pathname}?${url.searchParams.toString()}`;
-      if (target !== currentRoute.current) setPending(true);
+      if (target === currentRoute.current) return;
+
+      window.clearTimeout(pendingTimer.current);
+      pendingTimer.current = window.setTimeout(() => {
+        if (target !== currentRoute.current) setPending(true);
+      }, 250);
     }
 
     function onClick(event) {
@@ -44,17 +52,12 @@ export default function NavigationLoader() {
       showFor(url);
     }
 
-    function onPopState() {
-      showFor(new URL(window.location.href));
-    }
-
     document.addEventListener("click", onClick);
     document.addEventListener("submit", onSubmit);
-    window.addEventListener("popstate", onPopState);
     return () => {
+      window.clearTimeout(pendingTimer.current);
       document.removeEventListener("click", onClick);
       document.removeEventListener("submit", onSubmit);
-      window.removeEventListener("popstate", onPopState);
     };
   }, []);
 
