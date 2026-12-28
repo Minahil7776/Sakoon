@@ -1,5 +1,7 @@
-import { Smooth } from "../components/ui";
-import { Nav, Hero, Intro, How, Features, Team, Final, Footer } from "../components/Sections";
+import SakoonHome from "@/components/home/SakoonHome";
+
+export const metadata = { title: "Sakoon: online psychological consultation" };
+
 export default function Page() {
-  return (<main className="landing"><Smooth /><Nav /><Hero /><Intro /><How /><Features /><Team /><Final /><Footer /></main>);
+  return <SakoonHome />;
 }
