@@ -6,6 +6,7 @@ const ITEMS = [
   { href: "/dashboard", label: "Home", exact: true },
   { href: "/dashboard/psychologists", label: "Find a psychologist" },
   { href: "/dashboard/appointments", label: "My appointments" },
+  { href: "/dashboard/notes", label: "Notes" },
 ];
 
 export default function ClientNav() {

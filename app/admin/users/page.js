@@ -44,12 +44,12 @@ export default async function UsersPage({ searchParams }) {
       <form className="a-filters" method="get">
         <input name="q" defaultValue={q} placeholder="Search name, email or phone" aria-label="Search users" />
         <select name="role" defaultValue={role} aria-label="Role">
-          <option value="">All roles</option><option value="client">Clients</option>
-          <option value="psychologist">Psychologists</option><option value="admin">Admins</option>
+          <option value="">All roles</option><option value="admin">Admins</option>
+          <option value="client">Clients</option><option value="psychologist">Psychologists</option>
         </select>
         <select name="status" defaultValue={status} aria-label="Status">
           <option value="">Any status</option><option value="active">Active</option>
-          <option value="suspended">Suspended</option><option value="deactivated">Deactivated</option>
+          <option value="deactivated">Deactivated</option><option value="suspended">Suspended</option>
         </select>
         <button className="a-btn solid primary">Apply</button>
       </form>

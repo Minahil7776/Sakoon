@@ -44,9 +44,8 @@ export default async function ClientHome() {
     history,
     completedSessions,
     upcomingCount,
-    clinicalNotes,
     notesCount,
-    journalEntries,
+    journalCount,
     firstCompleted,
   ] = await Promise.all([
     prisma.consultation.findMany({
@@ -73,27 +72,8 @@ export default async function ClientHome() {
       where: { clientId: user.id, status: "completed" },
     }),
     prisma.consultation.count({ where: upcomingWhere }),
-    prisma.clinicalNote.findMany({
-      where: sharedNoteWhere,
-      orderBy: { createdAt: "desc" },
-      take: 5,
-      include: {
-        consultation: {
-          include: {
-            psychologist: {
-              include: { user: { select: { fullName: true } } },
-            },
-          },
-        },
-      },
-    }),
     prisma.clinicalNote.count({ where: sharedNoteWhere }),
-    prisma.journalEntry.findMany({
-      where: { clientId: user.id },
-      orderBy: { updatedAt: "desc" },
-      take: 3,
-      select: { id: true, title: true, content: true, updatedAt: true },
-    }),
+    prisma.journalEntry.count({ where: { clientId: user.id } }),
     prisma.consultation.findFirst({
       where: { clientId: user.id, status: "completed" },
       orderBy: { scheduledAt: "asc" },
@@ -123,18 +103,8 @@ export default async function ClientHome() {
         status: "Completed",
         fee: feeLabel(appointment.amountPkr),
       }))}
-      notes={clinicalNotes.map((note) => ({
-        id: note.id,
-        title: note.title,
-        content: note.content,
-        createdAt: note.createdAt.toISOString(),
-        psychologistName: note.consultation.psychologist.user.fullName,
-      }))}
       notesCount={notesCount}
-      journalEntries={journalEntries.map((entry) => ({
-        ...entry,
-        updatedAt: entry.updatedAt.toISOString(),
-      }))}
+      journalCount={journalCount}
     />
   );
 }

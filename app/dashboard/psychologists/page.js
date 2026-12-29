@@ -6,7 +6,8 @@ import PsychologistCard from "@/components/PsychologistCard";
 import { SearchBar, Filters, SortSelect } from "./SearchControls";
 
 export const metadata = { title: "Find a psychologist — Sakoon" };
-const POPULAR = ["Anxiety", "Depression", "Stress management", "Relationship & marriage", "Trauma & PTSD"];
+const POPULAR = ["Anxiety", "Depression", "Stress management", "Relationship & marriage", "Trauma & PTSD"]
+  .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 
 function pageList(page, pages) {
   const set = new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages));

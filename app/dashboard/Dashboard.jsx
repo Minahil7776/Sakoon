@@ -76,9 +76,8 @@ export default function Dashboard({
   upcomingCount = 0,
   appointments = [],
   history = [],
-  notes = [],
-  notesCount = notes.length,
-  journalEntries = [],
+  notesCount = 0,
+  journalCount = 0,
 }) {
   return (
     <div className={s.root}>
@@ -143,20 +142,12 @@ export default function Dashboard({
 
       <div className={s.grid}>
         <div className={s.col}>
-          <Panel title="Your private journal">
-            {journalEntries.length > 0 && (
-              <div className={s.journalEntries}>
-                {journalEntries.map((entry) => (
-                  <article key={entry.id} className={s.journalEntry}>
-                    <div className={s.head}>
-                      <strong>{entry.title || "Personal reflection"}</strong>
-                      <small><When value={entry.updatedAt} /></small>
-                    </div>
-                    <p>{entry.content}</p>
-                  </article>
-                ))}
-              </div>
-            )}
+          <Panel title="Your private journal" href="/dashboard/journal" link="View saved notes">
+            <p className={s.empty}>
+              {journalCount
+                ? `${journalCount} private journal entr${journalCount === 1 ? "y" : "ies"}. Only you can see them.`
+                : "Your private reflections are visible only to you."}
+            </p>
             <JournalForm />
           </Panel>
 
@@ -197,29 +188,12 @@ export default function Dashboard({
         <div className={s.col}>
           <Activities />
 
-          <Panel title="Notes from your psychologist">
-            {notes.length === 0 ? (
-              <p className={s.empty}>
-                Shared notes from your psychologist will appear here.
-              </p>
-            ) : (
-              <div className={s.sharedNotes}>
-                {notes.map((note) => (
-                  <article key={note.id} className={s.sharedNote}>
-                    <div className={s.head}>
-                      <strong>{note.title}</strong>
-                      {note.createdAt && (
-                        <small><When value={note.createdAt} /></small>
-                      )}
-                    </div>
-                    <p>{note.content}</p>
-                    {note.psychologistName && (
-                      <small>Shared by {note.psychologistName}</small>
-                    )}
-                  </article>
-                ))}
-              </div>
-            )}
+          <Panel title="Notes from your psychologist" href="/dashboard/notes" link="View notes">
+            <p className={s.empty}>
+              {notesCount
+                ? `${notesCount} note${notesCount === 1 ? "" : "s"} shared with you.`
+                : "Notes your psychologist shares with you will appear here."}
+            </p>
           </Panel>
         </div>
       </div>

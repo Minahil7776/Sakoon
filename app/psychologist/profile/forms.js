@@ -426,7 +426,7 @@ export function SpecializationsForm({ names, primary: initialPrimary }) {
       {sel.length > 1 && (
         <label className="p-field">Main focus
           <select value={primary} onChange={(e) => setPrimary(e.target.value)}>
-            {sel.map((s) => <option key={s}>{s}</option>)}
+            {[...sel].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })).map((s) => <option key={s}>{s}</option>)}
           </select>
         </label>
       )}
@@ -436,9 +436,9 @@ export function SpecializationsForm({ names, primary: initialPrimary }) {
 }
 
 const TYPES = {
+  certification: { label: "Certification", title: "Certification", ph: "e.g. Certified CBT Practitioner", inst: "Awarded by" },
   degree: { label: "Degree", title: "Degree", ph: "e.g. M.Sc Clinical Psychology", inst: "University" },
   license: { label: "Licence", title: "Licence name", ph: "e.g. Professional licence", inst: "Issued by" },
-  certification: { label: "Certification", title: "Certification", ph: "e.g. Certified CBT Practitioner", inst: "Awarded by" },
 };
 const EMPTY = { type: "degree", title: "", institution: "", year: "", reference: "" };
 
