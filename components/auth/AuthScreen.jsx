@@ -22,7 +22,7 @@ const EMPTY = {
   role: "client",
 };
 
-export default function AuthScreen({ initialMode = "login" }) {
+export default function AuthScreen({ initialMode = "login", resetToken = "" }) {
   const [mode, setMode] = useState(initialMode);
   const [f, setF] = useState(EMPTY);
   const [code, setCode] = useState("");
@@ -104,6 +104,25 @@ export default function AuthScreen({ initialMode = "login" }) {
   async function submit(event) {
     event.preventDefault();
     if (mode === "signup") return sendCode();
+    if (mode === "forgot") {
+      const data = await post("/api/auth/forgot-password", { email: f.email });
+      if (data) setMode("forgotSent");
+      return;
+    }
+    if (mode === "reset") {
+      if (f.password !== f.confirmPassword) {
+        setErrors({ confirmPassword: "Passwords do not match." });
+        return;
+      }
+      const data = await post("/api/auth/reset-password", {
+        token: resetToken,
+        password: f.password,
+        confirmPassword: f.confirmPassword,
+      });
+      if (data) setMode("resetDone");
+      return;
+    }
+    if (["forgotSent", "resetDone", "resetInvalid"].includes(mode)) return;
     if (mode === "code") {
       const data = await post(REGISTER_API, { action: "verify-code", registration: f, code });
       if (data) window.location.assign(HOME[f.role]);
@@ -122,12 +141,18 @@ export default function AuthScreen({ initialMode = "login" }) {
 
   const shown = mode === "login"
     ? ["email", "password"]
-    : mode === "code"
-      ? ["verificationCode"]
-      : Object.keys(EMPTY).filter((key) =>
-          key !== "role" &&
-          (f.role === "psychologist" || (key !== "title" && key !== "specialization"))
-        );
+    : mode === "forgot"
+      ? ["email"]
+      : mode === "reset"
+        ? ["password", "confirmPassword"]
+        : mode === "code"
+          ? ["verificationCode"]
+          : mode === "signup"
+            ? Object.keys(EMPTY).filter((key) =>
+                key !== "role" &&
+                (f.role === "psychologist" || (key !== "title" && key !== "specialization"))
+              )
+            : [];
   const general = Object.entries(errors)
     .filter(([key, value]) => value && !shown.includes(key))
     .map(([, value]) => value)
@@ -183,8 +208,23 @@ export default function AuthScreen({ initialMode = "login" }) {
     </label>
   );
 
-  const title = { login: "Welcome back", signup: "Create your account", code: "Check your email" }[mode];
-  const action = { login: "Log in", signup: "Send verification code", code: "Verify and create account" }[mode];
+  const title = {
+    login: "Welcome back",
+    signup: "Create your account",
+    code: "Check your email",
+    forgot: "Forgot your password?",
+    forgotSent: "Check your email",
+    reset: "Set a new password",
+    resetDone: "Password updated",
+    resetInvalid: "Reset link unavailable",
+  }[mode];
+  const action = {
+    login: "Log in",
+    signup: "Send verification code",
+    code: "Verify and create account",
+    forgot: "Send reset link",
+    reset: "Reset password",
+  }[mode];
 
   return (
     <MotionConfig reducedMotion="user">
@@ -250,10 +290,18 @@ export default function AuthScreen({ initialMode = "login" }) {
                     {errors.verificationCode && <span role="alert">{errors.verificationCode}</span>}
                   </label>
                 </>
+              ) : ["forgotSent", "resetDone", "resetInvalid"].includes(mode) ? (
+                <p>
+                  {mode === "forgotSent"
+                    ? "If an account exists for that email, a reset link has been sent. Check your inbox."
+                    : mode === "resetDone"
+                      ? "Your password has been updated. You can now sign in."
+                      : "This reset link is invalid or has expired. Request a new one."}
+                </p>
               ) : (
                 <>
                   {mode === "signup" && field("fullName", "Full name", { autoComplete: "name" })}
-                  {field("email", "Email", { type: "email", autoComplete: "email" })}
+                  {["login", "signup", "forgot"].includes(mode) && field("email", "Email", { type: "email", autoComplete: "email" })}
                   {mode === "signup" && field("phone", "Phone", { type: "tel", autoComplete: "tel", placeholder: "+92 300 1234567" })}
                   {mode === "signup" && f.role === "psychologist" && (
                     <div className={s.practiceFields}>
@@ -303,26 +351,29 @@ export default function AuthScreen({ initialMode = "login" }) {
                       </label>
                     </div>
                   )}
-                  {passwordField("password", "Password", { autoComplete: mode === "login" ? "current-password" : "new-password" })}
-                  {mode === "signup" && passwordField("confirmPassword", "Confirm password", { autoComplete: "new-password" })}
+                  {["login", "signup", "reset"].includes(mode) &&
+                    passwordField("password", mode === "reset" ? "New password" : "Password", {
+                      autoComplete: mode === "login" ? "current-password" : "new-password",
+                    })}
+                  {["signup", "reset"].includes(mode) &&
+                    passwordField("confirmPassword", "Confirm password", { autoComplete: "new-password" })}
+                  {mode === "reset" && <p>Use at least 8 characters, including a letter and a number.</p>}
                   {mode === "login" && (
-                    <button
-                      type="button"
-                      className={s.link}
-                      onClick={() => setErrors({ form: "Password recovery is not available here. Please contact a Sakoon administrator for help." })}
-                    >
+                    <Link href="/forgot-password" className={s.link}>
                       Forgot password?
-                    </button>
+                    </Link>
                   )}
                 </>
               )}
 
               {general && <motion.p className={s.error} role="alert" animate={{ x: [0, -8, 8, -4, 0] }}>{general}</motion.p>}
 
-              <button className={s.submit} disabled={busy}>
-                {busy && <i className={s.spin} />}
-                {busy ? "Please wait" : action}
-              </button>
+              {action && (
+                <button className={s.submit} disabled={busy}>
+                  {busy && <i className={s.spin} />}
+                  {busy ? "Please wait" : action}
+                </button>
+              )}
 
               {mode === "code" ? (
                 <p>
@@ -332,13 +383,23 @@ export default function AuthScreen({ initialMode = "login" }) {
                   {" · "}
                   <button type="button" className={s.link} onClick={() => go("signup")}>Edit details</button>
                 </p>
-              ) : (
+              ) : ["login", "signup"].includes(mode) ? (
                 <p>
                   {mode === "login" ? "New to Sakoon? " : "Already have an account? "}
                   <button type="button" className={s.link} disabled={busy} onClick={() => go(mode === "login" ? "signup" : "login")}>
                     {mode === "login" ? "Create an account" : "Log in"}
                   </button>
                 </p>
+              ) : mode === "forgot" ? (
+                <p>Remembered it? <Link href="/login" className={s.link}>Log in</Link></p>
+              ) : mode === "forgotSent" ? (
+                <p><Link href="/login" className={s.link}>Back to sign in</Link></p>
+              ) : mode === "reset" ? (
+                <p>Remembered it? <Link href="/login" className={s.link}>Log in</Link></p>
+              ) : mode === "resetDone" ? (
+                <p><Link href="/login" className={s.link}>Sign in</Link></p>
+              ) : (
+                <p><Link href="/forgot-password" className={s.link}>Request another link</Link></p>
               )}
             </motion.form>
           </AnimatePresence>

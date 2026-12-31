@@ -17,7 +17,7 @@ const initials = (name) =>
 function tabWhere(tab) {
   if (tab === "past") return { status: "completed" };
   if (tab === "cancelled") return { status: "cancelled" };
-  return { status: { in: ["pending", "scheduled", "confirmed"] } };
+  return { status: { in: ["pending_payment", "pending", "scheduled", "confirmed"] } };
 }
 
 export default async function AppointmentsPage({ searchParams }) {
@@ -46,7 +46,7 @@ export default async function AppointmentsPage({ searchParams }) {
 
   const countMap = Object.fromEntries(counts.map((row) => [row.status, row._count._all]));
   const upcomingCount =
-    (countMap.pending || 0) + (countMap.scheduled || 0) + (countMap.confirmed || 0);
+    (countMap.pending_payment || 0) + (countMap.pending || 0) + (countMap.scheduled || 0) + (countMap.confirmed || 0);
   const pastCount = countMap.completed || 0;
   const cancelledCount = countMap.cancelled || 0;
 
@@ -137,6 +137,7 @@ export default async function AppointmentsPage({ searchParams }) {
                     <div><small>Time</small><strong>{time} PKT</strong></div>
                     <div><small>Session length</small><strong>{appointment.psychologist.sessionDuration || 45} minutes</strong></div>
                     <div><small>Consultation fee</small><strong>{new Intl.NumberFormat("en-PK", { style: "currency", currency: "PKR", maximumFractionDigits: 0 }).format(appointment.amountPkr)}</strong></div>
+                    <div><small>Recording consent</small><strong>{appointment.recordingConsent ? "Allowed" : "Not allowed"}</strong></div>
                   </div>
                 </details>
               </article>

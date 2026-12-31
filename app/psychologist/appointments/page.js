@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ICalendar } from "../icons";
 
 const TABS = [
+  ["pending_payment", "Awaiting payment"],
   ["pending", "Needs attention"],
   ["confirmed", "Upcoming"],
   ["completed", "Completed"],
@@ -15,8 +16,10 @@ export default function PsychologistAppointments() {
   const [tab, setTab] = useState("pending");
   const [busy, setBusy] = useState("");
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
+  const refreshInFlight = useRef(false);
 
   const load = useCallback(async () => {
     const response = await fetch("/api/appointments", { cache: "no-store" });
@@ -25,26 +28,32 @@ export default function PsychologistAppointments() {
     setAppointments(result);
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    const refresh = async () => {
-      try {
-        await load();
-        if (active) setLoadError("");
-      } catch (error) {
-        if (active) setLoadError(error instanceof Error ? error.message : "Could not load appointments.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-
-    refresh();
-    const timer = window.setInterval(refresh, 5000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
+  const refresh = useCallback(async () => {
+    if (refreshInFlight.current) return;
+    refreshInFlight.current = true;
+    setRefreshing(true);
+    try {
+      await load();
+      setLoadError("");
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Could not load appointments.");
+    } finally {
+      refreshInFlight.current = false;
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, [load]);
+
+  useEffect(() => {
+    const refreshOnFocus = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    refresh();
+    window.addEventListener("focus", refreshOnFocus);
+    return () => {
+      window.removeEventListener("focus", refreshOnFocus);
+    };
+  }, [refresh]);
 
   async function update(id, status) {
     setBusy(`${id}-${status}`);
@@ -83,9 +92,12 @@ export default function PsychologistAppointments() {
     <>
       <header className="p-top">
         <div><h1>Appointments</h1><p>Review requests and manage your consultation schedule.</p></div>
+        <button className="p-btn" type="button" onClick={refresh} disabled={refreshing}>
+          {refreshing ? "Refreshing…" : "Refresh"}
+        </button>
       </header>
 
-      {loadError && <p className="pa-error" role="alert">{loadError} Retrying automatically.</p>}
+      {loadError && <p className="pa-error" role="alert">{loadError} Use Refresh to try again.</p>}
       {actionError && <p className="pa-error" role="alert">{actionError}</p>}
 
       <section className="p-kpis pa-summary">
@@ -101,7 +113,7 @@ export default function PsychologistAppointments() {
       ) : loadError && appointments.length === 0 ? (
         <section className="p-panel pa-empty">
           <h2>Could not load appointments</h2>
-          <p>We’ll keep trying. Please check your connection.</p>
+          <p>Please check your connection and use Refresh to try again.</p>
         </section>
       ) : visible.length === 0 ? (
         <section className="p-panel pa-empty">
@@ -115,7 +127,7 @@ export default function PsychologistAppointments() {
             <article className="p-panel pa-card" key={appointment.id}>
               <div className="pa-person">
                 <span className="pa-avatar">{initials(appointment.client)}</span>
-                <div><small>{appointment.status.replace("_", " ")}</small><h2>{appointment.client}</h2><p>{appointment.type} consultation</p></div>
+                <div><small>{appointment.status.replace("_", " ")}</small><h2>{appointment.client}</h2><p>{appointment.type} consultation · Recording {appointment.recordingConsent ? "permitted" : "not permitted"}</p></div>
               </div>
               <div className="pa-time"><small>When</small><strong>{appointment.date}</strong><span>{appointment.time} PKT</span></div>
               <div className="pa-actions">

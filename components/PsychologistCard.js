@@ -4,11 +4,11 @@ import { LANG_ABBR } from "@/lib/search";
 
 const initials = (n) => n.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
-export default function PsychologistCard({ p }) {
+export default function PsychologistCard({ p, profileBasePath = "/dashboard/psychologists" }) {
   const name = p.user.fullName;
   const degree = p.qualifications[0];
   const specs = p.specializations.map((s) => s.specialization.name);
-  const href = `/dashboard/psychologists/${p.userId}`;
+  const href = `${profileBasePath}/${p.userId}`;
 
   return (
     <article className="c-card">

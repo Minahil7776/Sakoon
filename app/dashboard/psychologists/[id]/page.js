@@ -24,7 +24,7 @@ export default async function PsychologistPage({ params }) {
       </nav>
       <PublicProfile
         profile={profile}
-        cta={<Link href={`/book?psychologist=${encodeURIComponent(id)}`} className="pp-cta">Book a session</Link>}
+        cta={<Link href={`/psychologists/${encodeURIComponent(id)}/book`} className="pp-cta">Book a session</Link>}
       />
     </>
   );

@@ -36,7 +36,7 @@ export default async function Verifications({ searchParams }) {
           orderBy: [{ isPrimary: "desc" }],
         },
         qualifications: {
-          select: { type: true, title: true, institution: true, year: true, reference: true },
+          select: { id: true, type: true, title: true, institution: true, year: true, reference: true, documentPath: true },
           orderBy: [{ year: { sort: "desc", nulls: "last" } }, { createdAt: "asc" }],
         },
         workExperiences: {
@@ -132,6 +132,9 @@ export default async function Verifications({ searchParams }) {
                             <strong>{label(item.type)}:</strong> {item.title} — {item.institution}
                             {item.year ? `, ${item.year}` : ""}
                             {item.reference ? ` · Reference: ${item.reference}` : ""}
+                            {item.documentPath && (
+                              <> · <a href={`/api/admin/qualifications/${item.id}/document`} target="_blank" rel="noreferrer">View supporting document</a></>
+                            )}
                           </li>
                         ))}</ul>
                       ) : <p>None provided.</p>}

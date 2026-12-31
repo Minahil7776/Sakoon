@@ -34,6 +34,7 @@ enum QualificationType {
 }
 
 enum ConsultationStatus {
+  pending_payment
   pending
   scheduled
   confirmed
@@ -70,6 +71,7 @@ model User {
   clientProfile       ClientProfile?
   psychologistProfile PsychologistProfile?
   auditLogs           AuditLog[]           @relation("AuditActor")
+  passwordResetToken  PasswordResetToken?
 
   @@index([role, status])
   @@index([createdAt])
@@ -85,6 +87,18 @@ model RegistrationVerification {
 
   @@index([expiresAt])
   @@map("registration_verifications")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
 }
 
 model ClientProfile {
@@ -122,6 +136,7 @@ model PsychologistProfile {
   specializations PsychologistSpecialization[]
   qualifications  Qualification[]
   workExperiences WorkExperience[]
+  availability    Availability[]
   consultations   Consultation[]               @relation("ConsultationPsychologist")
 
   @@index([verificationStatus, profileStrength])
@@ -135,6 +150,12 @@ model Consultation {
   scheduledAt    DateTime           @map("scheduled_at")
   status         ConsultationStatus @default(scheduled)
   amountPkr      Int                @map("amount_pkr")
+  mode           String             @default("video")
+  holdExpiresAt  DateTime?          @map("hold_expires_at")
+  termsAcceptedAt DateTime?         @map("terms_accepted_at")
+  consentPolicyVersion String?      @map("consent_policy_version")
+  recordingConsent Boolean          @default(false) @map("recording_consent")
+  recordingConsentAt DateTime?      @map("recording_consent_at")
   completedAt    DateTime?          @map("completed_at")
   createdAt      DateTime           @default(now()) @map("created_at")
 
@@ -147,6 +168,19 @@ model Consultation {
   @@index([clientId, scheduledAt])
   @@index([psychologistId, scheduledAt])
   @@map("consultations")
+}
+
+model Availability {
+  id             String              @id @default(uuid()) @db.Uuid
+  psychologistId String              @map("psychologist_id") @db.Uuid
+  weekday        Int
+  startMinute    Int                 @map("start_minute")
+  endMinute      Int                 @map("end_minute")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  psychologist   PsychologistProfile @relation(fields: [psychologistId], references: [userId], onDelete: Cascade)
+
+  @@unique([psychologistId, weekday])
+  @@map("availability")
 }
 
 model ConsultationPayment {
@@ -194,6 +228,7 @@ model Qualification {
   institution    String
   year           Int?
   reference      String? // licence number
+  documentPath   String?           @map("document_path")
   createdAt      DateTime          @default(now()) @map("created_at")
 
   psychologist PsychologistProfile @relation(fields: [psychologistId], references: [userId], onDelete: Cascade)

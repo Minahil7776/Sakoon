@@ -11,7 +11,7 @@ for (const table of [
   "users", "client_profiles", "psychologist_profiles",
   "consultations", "consultation_payments", "audit_logs",
   "specializations", "psychologist_specializations", "qualifications", "work_experiences",
-  "registration_verifications",
+  "registration_verifications", "password_reset_tokens",
 ]) {
   await prisma.$executeRawUnsafe(`alter table public."${table}" enable row level security`);
 }

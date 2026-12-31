@@ -1,16 +1,21 @@
 /* Client area. Uses the colour variables from globals.css. */
 .c-shell { min-height: 100dvh; width: 100%; display: flex; flex-direction: column; background: #eef6f4; }
 .c-top { position: sticky; top: 0; z-index: 20; background: #f3fbf9; backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.c-top-in { width: 100%; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); height: 50px; display: flex; align-items: center; gap: 24px; }
-.c-brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--font-display), serif; font-size: 1.1rem; font-weight: 600; }
-.c-nav { display: flex; justify-content: center; gap: 4px; flex: 1; }
-.c-nav a { padding: 7px 12px; border-radius: 99px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.78rem; }
+.c-top-in { width: 100%; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); height: 60px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "brand nav user"; align-items: center; gap: 16px; }
+.c-brand { grid-area: brand; display: flex; align-items: center; justify-self: start; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--font-display), serif; font-size: 1.1rem; font-weight: 600; }
+.c-nav { grid-area: nav; display: flex; justify-content: center; gap: 4px; }
+.c-nav a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.78rem; white-space: nowrap; }
+.c-nav svg { flex: none; }
 .c-nav a:hover { color: var(--ink); background: #f1f7f6; }
 .c-nav a.on { background: transparent; color: var(--teal-dark); }
+.c-public-nav a.on { background: #c9f1e8; }
 .c-logo { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-.c-user { display: flex; align-items: center; gap: 10px; }
+.c-user { grid-area: user; justify-self: end; display: flex; align-items: center; gap: 10px; }
+.c-user form { display: flex; }
 .c-initials { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #dcefeb; color: var(--teal-dark); font-weight: 700; font-size: 0.8rem; }
-.c-uname { font-weight: 600; font-size: 0.92rem; }
+.c-profile { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); text-decoration: none; }
+.c-profile-name { max-width: 160px; overflow: hidden; color: var(--ink); font-weight: 600; font-size: 0.92rem; text-overflow: ellipsis; white-space: nowrap; }
+.c-profile:hover .c-profile-name { color: var(--teal-dark); }
 .c-iconbtn { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
 .c-iconbtn:hover { background: var(--mist); }
 .c-main { flex: 1; width: 100%; min-width: 0; margin: 0 auto; padding: 28px clamp(16px, 3vw, 32px) 56px; }
@@ -114,7 +119,7 @@
 .c-searchbar { display: flex; gap: 10px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 30px -20px rgba(18, 48, 46, 0.4); }
 .c-sb-field { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: var(--muted); min-width: 0; }
 .c-sb-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--ink); height: 46px; }
-.c-searchbar select, .c-filters select, .c-sort select { height: 46px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font: inherit; color: var(--ink); }
+.c-searchbar select, .c-filters select, .c-sort select { appearance: none; height: 46px; padding: 0 42px 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23E4F1ED'/%3E%3Cpath d='m8 10 4 4 4-4' fill='none' stroke='%2312302E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 22px; font: inherit; color: var(--ink); cursor: pointer; }
 .c-searchbar:focus-within { border-color: var(--teal); }
 .c-searchbar .c-btn { height: 46px; }
 .c-popular { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 24px; font-size: 0.86rem; color: var(--muted); }
@@ -153,11 +158,10 @@
 
 @media (max-width: 1000px) { .c-hero, .c-cols, .c-search-body { grid-template-columns: 1fr; } .c-filters { position: static; } .c-tiles { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 720px) {
-  .c-top-in { height: auto; min-height: 54px; flex-wrap: wrap; gap: 4px 8px; padding-top: 6px; padding-bottom: 6px; }
-  .c-brand { margin-right: auto; }
-  .c-nav { order: 3; flex-basis: 100%; justify-content: center; }
-  .c-nav a { padding: 6px 12px; font-size: 0.82rem; }
-  .c-uname { display: none; }
+  .c-top-in { height: auto; min-height: 54px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand user" "nav nav"; gap: 4px 8px; padding-top: 6px; padding-bottom: 6px; }
+  .c-nav { justify-self: center; flex-wrap: wrap; }
+  .c-nav a { padding: 6px 8px; font-size: 0.75rem; }
+  .c-profile-name { max-width: 100px; font-size: 0.84rem; }
   .c-grid { grid-template-columns: 1fr; }
   .c-searchbar { flex-direction: column; } .c-searchbar select { height: 46px; }
 }

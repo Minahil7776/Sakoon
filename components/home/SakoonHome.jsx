@@ -3,18 +3,9 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence, MotionConfig } from "framer-motion";
 import { Lines, ScrollWords, useSmoothScroll } from "./motion";
+import SearchForm from "./SearchForm";
+import { IHome, ILogin, IPeople, IUserPlus } from "@/app/dashboard/icons";
 import s from "./sakoon.module.css";
-
-// Point these at your real routes.
-const BOOK = "/register";
-const LOGIN = "/login";
-
-// Sample profiles. Replace with data from your backend.
-const PEOPLE = [
-  { name: "Dr. Ayesha Khan", focus: "Anxiety and stress", note: "Practical tools for a racing mind.", initials: "AK" },
-  { name: "Dr. Bilal Ahmed", focus: "Relationships and family", note: "A fair space for difficult conversations.", initials: "BA" },
-  { name: "Dr. Sara Malik", focus: "Grief and low mood", note: "Gentle support, at your pace.", initials: "SM" },
-];
 
 const STEPS = [
   { title: "Find your person", text: "Browse psychologists and choose who feels right.", big: "Choose" },
@@ -31,7 +22,7 @@ const TRUST = [
 
 const Buttons = () => (
   <div className={s.actions}>
-    <Link href={BOOK} className={s.btn}>Book a Consultation</Link>
+    <Link href="/psychologists" className={s.btn}>Book a Consultation</Link>
     <a href="#psychologists" className={s.ghost}>Explore Psychologists</a>
   </div>
 );
@@ -107,29 +98,11 @@ function How() {
   );
 }
 
-function People() {
-  const [active, setActive] = useState(0);
-  const x = PEOPLE[active];
+function Find({ specializations }) {
   return (
     <section id="psychologists" className={s.section}>
       <Lines lines={["Find someone", "you can talk to."]} />
-      <div className={s.split}>
-        <div>
-          {PEOPLE.map((d, i) => (
-            <button key={d.name} className={`${s.person} ${i === active ? s.on : ""}`} aria-pressed={i === active} onClick={() => setActive(i)} onMouseEnter={() => setActive(i)}>
-              <span>{d.name}</span><small>{d.focus}</small>
-            </button>
-          ))}
-        </div>
-        <div className={s.portrait}>
-          <AnimatePresence initial={false}>
-            <motion.div key={x.name} initial={{ clipPath: "circle(0% at 50% 100%)" }} animate={{ clipPath: "circle(150% at 50% 100%)" }} exit={{ opacity: 0.99 }} transition={{ duration: 0.8, ease: [0.7, 0, 0.2, 1] }}>
-              <b>{x.initials}</b><p>{x.note}</p>
-              <Link href={BOOK} className={s.btn}>Book a Consultation</Link>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
+      <SearchForm specializations={specializations} />
     </section>
   );
 }
@@ -160,41 +133,51 @@ function Consultation() {
   );
 }
 
-export default function SakoonHome() {
+export default function SakoonHome({ specializations }) {
   useSmoothScroll();
   return (
     <MotionConfig reducedMotion="user">
-      <main className={s.root}>
-        <nav>
-          <Link href="/" className={s.logo}>
-            <img src="/sakoon_logo.jfif" alt="" />
-            <span>Sakoon</span>
-          </Link>
-          <a href="#how">How it works</a>
-          <Link href={LOGIN}>Log in</Link>
-        </nav>
-        <Hero />
-        <section className={`${s.section} ${s.intro}`}>
-          <ScrollWords text="Life can get loud. Sakoon gives you a place to slow down, say what is on your mind and work through it with a psychologist." />
-        </section>
-        <How />
-        <People />
-        <Consultation />
-        <section className={`${s.section} ${s.trust}`}>
-          <Lines lines={["Your story", "stays yours."]} />
-          {TRUST.map(([title, text]) => (
-            <div key={title} className={s.rule}>
-              <motion.hr className={s.still} initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.2 }} />
-              <h3>{title}</h3><p>{text}</p>
+      <div className="c-shell">
+        <header className="c-top">
+          <div className="c-top-in">
+            <Link href="/" className="c-brand">
+              <img className="c-logo" src="/sakoon_logo.jfif" alt="" />
+              Sakoon
+            </Link>
+            <nav className="c-nav c-public-nav" aria-label="Main navigation">
+              <Link href="/" className="on"><IHome size={17} /><span>Home</span></Link>
+              <Link href="/psychologists"><IPeople size={17} /><span>Psychologists</span></Link>
+            </nav>
+            <div className="c-user">
+              <Link href="/login" className="c-btn"><ILogin size={18} />Log in</Link>
+              <Link href="/register" className="c-btn solid"><IUserPlus size={18} />Create account</Link>
             </div>
-          ))}
-        </section>
-        <section className={`${s.section} ${s.final}`}>
-          <Lines lines={["Take one quiet", "step today."]} />
-          <Buttons />
-          <small>Sakoon is not an emergency service. If you are in immediate danger, call your local emergency number.</small>
-        </section>
-      </main>
+          </div>
+        </header>
+        <main className={s.root}>
+          <Hero />
+          <section className={`${s.section} ${s.intro}`}>
+            <ScrollWords text="Life can get loud. Sakoon gives you a place to slow down, say what is on your mind and work through it with a psychologist." />
+          </section>
+          <How />
+          <Find specializations={specializations} />
+          <Consultation />
+          <section className={`${s.section} ${s.trust}`}>
+            <Lines lines={["Your story", "stays yours."]} />
+            {TRUST.map(([title, text]) => (
+              <div key={title} className={s.rule}>
+                <motion.hr className={s.still} initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.2 }} />
+                <h3>{title}</h3><p>{text}</p>
+              </div>
+            ))}
+          </section>
+          <section className={`${s.section} ${s.final}`}>
+            <Lines lines={["Take one quiet", "step today."]} />
+            <Buttons />
+            <small>Sakoon is not an emergency service. If you are in immediate danger, call your local emergency number.</small>
+          </section>
+        </main>
+      </div>
     </MotionConfig>
   );
 }

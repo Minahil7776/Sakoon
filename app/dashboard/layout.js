@@ -21,9 +21,9 @@ export default async function ClientLayout({ children }) {
           </Link>
           <ClientNav />
           <div className="c-user">
-            <span className="c-initials" aria-hidden="true">{initials}</span>
-            <Link href="/dashboard" className="c-uname">
-              {user.fullName}
+            <Link href="/dashboard" className="c-profile" aria-label={`Open ${user.fullName}'s dashboard`}>
+              <span className="c-initials" aria-hidden="true">{initials}</span>
+              <span className="c-profile-name">{user.fullName}</span>
             </Link>
             <form action="/api/auth/logout" method="post">
               <button className="c-iconbtn" aria-label="Sign out" title="Sign out"><ILogout size={17} /></button>
